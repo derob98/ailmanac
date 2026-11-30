@@ -227,7 +227,13 @@ const config: Config = {
         },
         {
           to: '/docs/tools',
-          label: '🧰 Tools',
+          // Plain text, no emoji: the house design rules ban emoji-as-icon,
+          // and this was the one label on a five-item bar carrying one — it
+          // read as decoration, not hierarchy. The active/hover gradient
+          // rail (see "NAVBAR" in custom.css) is what marks place now, and
+          // it marks every item the same way. No i18n cost: no locale ever
+          // had a navbar.json key for this label.
+          label: 'Tools',
           position: 'left',
         },
         {

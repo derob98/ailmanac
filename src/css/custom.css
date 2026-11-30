@@ -3131,3 +3131,454 @@ html[lang='ru'] .footer--dark .footer__title {
     opacity: 1;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+ * NAVBAR — the top bar gets a "you are here", and the Guide menu
+ * becomes a real panel  (appended; global chrome, homepage untouched)
+ *
+ * The navbar is the one surface on EVERY page of the site and it was
+ * the last one still wearing stock Infima: the only thing separating
+ * the current section from a link you merely hovered was that both
+ * turned the same brand indigo. Infima literally groups them —
+ * `.navbar__link:hover, .navbar__link--active { color: … }` — so "you
+ * are here" and "you could go here" were pixel-identical, on a bar
+ * with five items. And the Guide dropdown (the primary way into the
+ * docs: 17 rows covering every section) was a plain opaque card on
+ * Infima's generic shadow, with a neutral grey hover wash and — on a
+ * site where the left sidebar, the TOC and the breadcrumbs all mark
+ * place with a brand rail — no sense of place at all.
+ *
+ * This gives the bar the house signature it already speaks elsewhere:
+ *  - A short brand-gradient rail under each item — the SAME gesture as
+ *    the active Tabs pill and the footer's column ticks. Half strength
+ *    on hover (a preview), full strength on the live route. Colour is
+ *    no longer carrying the state alone.
+ *  - The Guide / Languages menus become real panels on the house radius
+ *    + brand-tinted elevation, with the sidebar's leading-rail hover and
+ *    active state — so the menu and the sidebar it leads into finally
+ *    speak one language.
+ *  - The dropdown caret finally animates when the menu opens (stock
+ *    leaves it pointing down at an open menu), matching the <details>
+ *    chevron and the sidebar caret.
+ *
+ * DOM (verified against @docusaurus/theme-classic 3.10.2):
+ *   nav.navbar > .navbar__inner > .navbar__items[--right]
+ *     ├ a.navbar__item.navbar__link[.navbar__link--active]   ← plain link
+ *     └ div.navbar__item.dropdown.dropdown--hoverable        ← dropdown
+ *         ├ a.navbar__link                 (NO .navbar__item → no padding)
+ *         └ ul.dropdown__menu > li > a.dropdown__link[--active]
+ *
+ * Constraints honored:
+ *  - Scoped to `@media (min-width: 997px)`, i.e. ABOVE Infima's navbar
+ *    breakpoint. Below it these items render as `.menu__link` inside the
+ *    slide-out drawer, which already has the reading-rail treatment — so
+ *    phones are untouched by construction and nothing can overflow at
+ *    320px.
+ *  - The rail lives on `::before`. `::after` on a dropdown's
+ *    `.navbar__link` is Docusaurus's caret triangle — taking it would
+ *    have deleted the affordance.
+ *  - RTL: the rail is centred via `inset-inline` + `transform-origin:
+ *    center`, so it needs no mirroring; the menu hover rail uses the
+ *    logical `border-inline-start`.
+ *  - Reserved, never injected: the rail is always in the box at
+ *    opacity 0 and the border is always 2px (transparent → coloured),
+ *    so no state change moves a pixel of layout.
+ *  - GPU-only motion (opacity + transform), all of it behind
+ *    prefers-reduced-motion: no-preference. Reduced motion keeps every
+ *    colour cue and the full-width rail — it just never animates.
+ *  - Additive ratchet: delete this block and the stock navbar returns
+ *    with zero breakage.
+ * ═══════════════════════════════════════════════════════════════ */
+
+@media (min-width: 997px) {
+  /* ── The items: a gradient rail carries the state ──────────────── */
+  .navbar__items .navbar__link {
+    position: relative;
+  }
+
+  .navbar__items .navbar__link::before {
+    content: '';
+    position: absolute;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(
+      90deg,
+      var(--ifm-color-primary),
+      var(--ail-violet),
+      var(--ail-accent)
+    );
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* A plain link IS the .navbar__item, so it carries the item padding:
+   * inset the rail by it and the rail ends up exactly as wide as the
+   * label. Sits at the bottom of the padding box. */
+  .navbar__items > a.navbar__link::before {
+    inset-inline: var(--ifm-navbar-item-padding-horizontal, 0.75rem);
+    bottom: 0;
+  }
+
+  /* A dropdown's <a> has NO item padding (the wrapper div has it), so the
+   * rail spans the label already — but it would sit 1 padding-step higher
+   * than its neighbours. Drop it by exactly that step so every rail on
+   * the bar lands on one line. The inline-block matters: as a bare inline
+   * the <a> box is the 20px glyph box, not the 28px line, and the rail
+   * measured 4px short of its neighbours. */
+  .navbar__items .dropdown > .navbar__link {
+    display: inline-block;
+  }
+  .navbar__items .dropdown > .navbar__link::before {
+    inset-inline: 0;
+    bottom: calc(-1 * var(--ifm-navbar-item-padding-vertical, 0.25rem));
+  }
+
+  /* Hover / open menu: a half-strength rail previews the target.
+   * `.dropdown:hover` (the wrapper, not the <a>) keeps the parent's rail
+   * lit while the pointer is down inside the open menu — the menu is a
+   * child of the wrapper, so "I am browsing Guide" stays visible.
+   * The :not() guards matter: these selectors are more specific than the
+   * --active rule below, so without them an active dropdown parent would
+   * DIM to 0.45 on hover instead of staying solid. */
+  .navbar__items .navbar__link:not(.navbar__link--active):hover::before,
+  .navbar__items .dropdown:hover > .navbar__link:not(.navbar__link--active)::before,
+  .navbar__items .dropdown--show > .navbar__link:not(.navbar__link--active)::before {
+    opacity: 0.45;
+  }
+
+  /* The live route: the rail at full strength. No weight bump — Infima
+   * already inks the active item brand-indigo, and the rail is the
+   * non-colour cue that was missing; a third signal would just make the
+   * bar reflow by a pixel or two between pages. */
+  .navbar__items .navbar__link--active::before {
+    opacity: 1;
+  }
+  /* Docusaurus never marks a desktop dropdown's PARENT as active, so on
+   * every docs page "Guide" looked like just another link. Read it off the
+   * active row instead. Left group only: the language menu on the right
+   * always has an active row, and a locale is a setting, not a place. */
+  .navbar__items:not(.navbar__items--right) > .dropdown:has(.dropdown__link--active) > .navbar__link {
+    color: var(--ifm-navbar-link-hover-color);
+  }
+  .navbar__items:not(.navbar__items--right) > .dropdown:has(.dropdown__link--active) > .navbar__link:not(.navbar__link--active)::before {
+    opacity: 1;
+  }
+
+  /* ── The dropdown panel ────────────────────────────────────────── */
+  /* Concentric corners: 16px outer − 8px padding = the 8px the rows use,
+   * so the inner and outer curves stay parallel. */
+  .navbar__items .dropdown__menu {
+    padding: 0.5rem;
+    border-radius: var(--ail-radius-lg);
+    /* The OPAQUE house hairline (same token as the Tabs track), not the
+     * translucent --ail-glass-border: on an opaque panel a see-through
+     * border takes its tint from whatever paragraph happens to be behind
+     * it, so the same menu would draw a different edge on every page. */
+    border: 1px solid var(--ifm-toc-border-color);
+    /* NOT glass, deliberately. `.navbar__inner` carries backdrop-filter,
+     * which makes it a BACKDROP ROOT: a blur on this descendant would
+     * sample only what is painted inside the bar — i.e. the bar's own
+     * background — not the page scrolling behind the menu. The effect
+     * would cost paint and show nothing. The panel keeps the theme's own
+     * opaque --ifm-dropdown-background-color (max legibility for 17 rows
+     * of small text) and earns its depth from the border + elevation. */
+    box-shadow: var(--ail-elev-3);
+    /* Stock already scrolls the menu past its 80vh cap (Guide is 17 rows);
+     * keep that scroll from chaining into the page behind it once the
+     * reader hits the end of the list. */
+    overscroll-behavior: contain;
+  }
+
+  /* ── The rows: the sidebar's leading rail, one step early ──────── */
+  .navbar__items .dropdown__link {
+    border-radius: var(--ail-radius-sm);
+    border-inline-start: 2px solid transparent;
+    padding-block: 0.3rem;
+    padding-inline: 0.6rem;
+  }
+  .navbar__items .dropdown__link:hover {
+    background: color-mix(in srgb, var(--ifm-color-primary) 10%, transparent);
+    border-inline-start-color: color-mix(in srgb, var(--ifm-color-primary) 45%, transparent);
+    color: var(--ifm-color-primary);
+  }
+  .navbar__items .dropdown__link--active,
+  .navbar__items .dropdown__link--active:hover {
+    background: color-mix(in srgb, var(--ifm-color-primary) 14%, transparent);
+    border-inline-start-color: var(--ifm-color-primary);
+    color: var(--ifm-color-primary);
+    font-weight: 600;
+  }
+}
+
+/* Small laptops and landscape tablets. Between the drawer breakpoint and
+ * ~1200px the bar does not fit its content in any of the 12 locales: the
+ * labels wrapped onto two lines and spilled out of the 60px bar, and the
+ * caret dropped onto a line of its own. Buy the room back from padding,
+ * label size and the search field (its ⌘K hint goes, the shortcut stays),
+ * then keep every label on one line. */
+@media (min-width: 997px) and (max-width: 1199px) {
+  .navbar {
+    --ifm-navbar-item-padding-horizontal: 0.4rem;
+  }
+  .navbar__items .navbar__link {
+    white-space: nowrap;
+  }
+  /* On the item, not the link: a dropdown's wrapper must shrink its own
+   * line box too, or its rail lands a fraction below the others. */
+  .navbar__items .navbar__item {
+    font-size: 0.92rem;
+  }
+  .navbar__brand {
+    margin-inline-end: 0.5rem;
+  }
+  .navbar .navbar__search-input {
+    width: 8rem;
+    padding-inline-end: 0.5rem;
+  }
+  .navbar [class*='searchHintContainer'] {
+    display: none;
+  }
+}
+
+@media (min-width: 997px) and (prefers-reduced-motion: no-preference) {
+  /* The rail grows out of its own centre — scaleX stays on the
+   * compositor and `center` is direction-neutral, so RTL is free. */
+  .navbar__items .navbar__link::before {
+    transform: scaleX(0.4);
+    transform-origin: center;
+    transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  .navbar__items .navbar__link:hover::before,
+  .navbar__items .dropdown:hover > .navbar__link::before,
+  .navbar__items .dropdown--show > .navbar__link::before,
+  .navbar__items .navbar__link--active::before,
+  .navbar__items:not(.navbar__items--right) > .dropdown:has(.dropdown__link--active) > .navbar__link::before {
+    transform: scaleX(1);
+  }
+
+  /* Stock leaves the caret pointing down at an already-open menu. Flip
+   * it, like every other disclosure on the site. Infima parks the
+   * triangle with `transform: translateY(-50%)`, so the rotation has to
+   * COMPOSE with it — a bare rotate() would drop the offset and the
+   * caret would jump 2px down every time the menu opened. */
+  .navbar__items .dropdown > .navbar__link::after {
+    transition: transform 0.2s ease;
+  }
+  .navbar__items .dropdown:hover > .navbar__link::after,
+  .navbar__items .dropdown--show > .navbar__link::after {
+    transform: translateY(-50%) rotate(180deg);
+  }
+
+  .navbar__items .dropdown__link {
+    transition: background-color 0.16s ease, border-color 0.16s ease,
+      color 0.16s ease;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+ * MOBILE NAVIGATION DRAWER — the thumb-sized counterpart to the
+ * navbar  (appended; global chrome below 997px, homepage untouched)
+ *
+ * The rail/panel pass above only ever ran at `min-width: 997px`. Below
+ * that breakpoint the ENTIRE navigation — the hamburger, the drawer, the
+ * primary menu AND the whole docs tree, which renders inside the drawer's
+ * secondary panel — was still stock Infima, and it failed the house's own
+ * 44px target rule everywhere it mattered. Measured against the built
+ * stylesheet (not guessed):
+ *
+ *   .navbar__toggle        30×30px   (the bare IconMenu svg, padding: 0)
+ *   .navbar-sidebar__close 21×21px   (the bare IconClose svg, padding: 0)
+ *   .menu__link            ~32px     (line-height 1.25 + 0.375rem × 2)
+ *   .navbar-sidebar__back  ~39px     (0.6rem × 2 + 15px text)
+ *
+ * So on a phone the two controls that OPEN and CLOSE the navigation were
+ * the two smallest targets on the page, and every row of a 60-item docs
+ * tree was a third under the minimum. This fixes the sizes and gives the
+ * drawer the same material the desktop panels got: house radius, a
+ * brand-tinted scrim, an elevation instead of Infima's flat grey shadow.
+ *
+ * DOM (verified against @docusaurus/theme-classic 3.10.2):
+ *   nav.navbar
+ *     ├ .navbar__inner … button.navbar__toggle.clean-btn > svg(30×30)
+ *     ├ .navbar-sidebar__backdrop            ← SIBLING of the drawer
+ *     └ .navbar-sidebar
+ *         ├ .navbar-sidebar__brand  (logo · colour toggle · close)
+ *         └ .navbar-sidebar__items[--show-secondary]
+ *             ├ .navbar-sidebar__item.menu   (primary: navbar items)
+ *             └ .navbar-sidebar__item.menu   (secondary: __back + docs tree)
+ *
+ * Two facts this leans on, both checked against the LIVE build rather
+ * than assumed:
+ *  - Docusaurus runs rtlcss over the output, so Infima's physical
+ *    `left: 0 / translate(-100%)` already ships as `right: 0 /
+ *    translate(100%)` in /ar/. The drawer's SIDE is therefore not broken
+ *    and is not touched here. Logical properties pass through rtlcss
+ *    unflipped (confirmed: `.menu__link{border-inline-start}` is
+ *    identical in the en and ar stylesheets), which is why every edge
+ *    below is written logically — it stays correct in both directions
+ *    without a second rule.
+ *  - The backdrop is a SIBLING of .navbar-sidebar, not an ancestor, so a
+ *    backdrop-filter on it cannot repeat the bug documented at the top of
+ *    this file, where a filter on .navbar made it the containing block
+ *    for the fixed drawer and pinned the drawer to navbar height.
+ * ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 996px) {
+  /* ── Targets ───────────────────────────────────────────────────
+   * Infima derives .menu__link AND .menu__caret padding from the same two
+   * custom properties, so re-declaring ONE of them on the drawer resizes
+   * every row and every collapse caret in both panels at once — no new
+   * selectors, no display/box-model change, nothing to keep in sync with
+   * a theme update. 0.8rem × 2 + 1.25 line-height clears 44px for body
+   * rows (45.6px) and for the slightly smaller category labels (44.4px).
+   * Scoped to .navbar-sidebar on purpose: the DESKTOP docs sidebar shares
+   * these class names, and pointer users should keep the tighter rhythm. */
+  .navbar-sidebar {
+    --ifm-menu-link-padding-vertical: 0.8rem;
+  }
+
+  /* 30px icon + 7px × 2 = 44. The negative leading margin keeps the glyph
+   * optically where it was, so the bar does not shift when the hit area
+   * grows; the trailing margin absorbs the rest of Infima's 0.5rem gap. */
+  .navbar__toggle {
+    padding: 7px;
+    border-radius: var(--ail-radius-sm);
+    margin-inline-start: -7px;
+    margin-inline-end: calc(0.5rem - 7px);
+  }
+  .navbar__toggle:hover {
+    background: color-mix(in srgb, var(--ifm-color-primary) 10%, transparent);
+    color: var(--ifm-color-primary);
+  }
+
+  /* 21px icon + 0.75rem × 2 = 45. `margin-inline-start: auto` restates
+   * Infima's `margin-left: auto` logically so the negative trailing margin
+   * below cannot fight it; the glyph keeps its old optical position while
+   * the hit area now reaches the padding edge of the header row. */
+  .navbar-sidebar__close {
+    padding: 0.75rem;
+    border-radius: var(--ail-radius-sm);
+    margin-inline-start: auto;
+    margin-inline-end: -0.75rem;
+  }
+  .navbar-sidebar__close:hover {
+    background: color-mix(in srgb, var(--ifm-color-primary) 10%, transparent);
+    color: var(--ifm-color-primary);
+  }
+
+  /* ── The drawer shell ──────────────────────────────────────────
+   * Infima dresses this with --ifm-global-shadow-md, a flat neutral drop
+   * that reads as "card" rather than "surface lifted over the page". The
+   * house elevation is brand-tinted, which is what makes the lift legible
+   * in dark mode where a grey shadow on a near-black ground is invisible.
+   * The radius is on the INNER edge only (the other three sit flush with
+   * the viewport) and is logical, so it lands on the correct side in ar. */
+  .navbar-sidebar {
+    box-shadow: var(--ail-elev-4);
+    border-inline-end: 1px solid var(--ifm-toc-border-color);
+    border-start-end-radius: var(--ail-radius-lg);
+    border-end-end-radius: var(--ail-radius-lg);
+  }
+
+  /* The header row carried --ifm-navbar-shadow, a soft blur that smudged
+   * into the first menu item. A hairline is the same separator .navbar
+   * already uses at the top of every page — one vocabulary, not two. */
+  .navbar-sidebar__brand {
+    box-shadow: none;
+    border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  }
+
+  /* Both panels are `.menu`, which Infima gives `overflow-x: hidden`; per
+   * spec that computes overflow-y to `auto`, so each panel ALREADY scrolls
+   * independently and the header stays pinned. What was missing is the
+   * containment: reaching the end of a long docs tree handed the scroll to
+   * the page underneath, which then moved behind the open drawer. */
+  .navbar-sidebar__item {
+    overscroll-behavior: contain;
+  }
+
+  /* ── "Back to main menu" ───────────────────────────────────────
+   * Stock bleeds a grey slab edge-to-edge with a negative margin and a
+   * `calc(100% + 1rem)` width. Contained, on the house radius, carrying
+   * the brand tint the active menu row uses, it reads as the control it
+   * is instead of as a section header. `start` keeps the label on the
+   * reading edge in both directions. */
+  .navbar-sidebar__back {
+    width: 100%;
+    /* Physical on purpose: this cancels Infima's `top: -.5rem`, and a
+     * vertical inset has no direction to get wrong in RTL. */
+    top: 0;
+    margin: 0 0 0.4rem;
+    padding: 0.7rem 0.75rem;
+    min-height: 44px;
+    text-align: start;
+    font-size: var(--ail-text-sm);
+    font-weight: 600;
+    border-radius: var(--ail-radius-sm);
+    color: var(--ifm-color-primary);
+    background: color-mix(in srgb, var(--ifm-color-primary) 10%, transparent);
+  }
+  .navbar-sidebar__back:hover {
+    background: color-mix(in srgb, var(--ifm-color-primary) 16%, transparent);
+  }
+
+  /* ── The scrim ─────────────────────────────────────────────────
+   * rgba(0,0,0,0.6) is the one place on the site where a colour is a raw
+   * literal with no relationship to the palette; against the indigo
+   * drawer it reads as a dead grey hole. A brand-tinted scrim plus a
+   * shallow blur pushes the page back without hiding it, and tells the
+   * reader the content is still there, just not in focus. The blur is
+   * static once the drawer is open, so it costs one composite, not a
+   * per-frame one. */
+  .navbar-sidebar__backdrop {
+    background-color: color-mix(in srgb, var(--ifm-color-primary) 16%, rgba(9, 11, 20, 0.52));
+    /* Standard property only — Docusaurus's autoprefixer emits the
+     * -webkit- twin; hand-writing both makes the minifier drop the
+     * unprefixed one and the effect dies in Firefox. */
+    backdrop-filter: saturate(120%) blur(3px);
+  }
+  [data-theme='dark'] .navbar-sidebar__backdrop {
+    background-color: color-mix(in srgb, var(--ifm-color-primary) 14%, rgba(2, 3, 8, 0.66));
+  }
+}
+
+@media (max-width: 996px) and (prefers-reduced-motion: no-preference) {
+  /* Infima opens the drawer on `ease-in-out` — symmetric, so it decelerates
+   * as slowly as it accelerated and the panel feels like it is being
+   * dragged. The house curve leaves fast and settles, which is what a
+   * surface arriving from off-screen should do. Transform/opacity only;
+   * the property list stays Infima's. */
+  .navbar-sidebar,
+  .navbar-sidebar__items {
+    transition-duration: 0.26s;
+    transition-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  .navbar__toggle,
+  .navbar-sidebar__close {
+    transition: background-color 0.16s ease, color 0.16s ease,
+      transform 0.16s ease;
+  }
+  /* A touch target this size benefits from confirming the press — the
+   * drawer takes 260ms to arrive, and without this the button looks inert
+   * for the first frames. */
+  .navbar__toggle:active,
+  .navbar-sidebar__close:active {
+    transform: scale(0.92);
+  }
+  .navbar-sidebar__back {
+    transition: background-color 0.16s ease;
+  }
+}
+
+@media (max-width: 996px) and (prefers-reduced-motion: reduce) {
+  /* Infima never gated the drawer: it slides and the panels slide on top
+   * of each other regardless of the OS setting. Dropping the transition
+   * leaves the opacity/visibility flip instant, which is the correct
+   * reduced-motion behaviour for a surface that appears — the drawer
+   * still appears, it just no longer travels. */
+  .navbar-sidebar,
+  .navbar-sidebar__items,
+  .navbar-sidebar__backdrop {
+    transition: none;
+  }
+}
