@@ -80,14 +80,14 @@ One page of flags, commands, shortcuts, permission modes and file locations. Eve
 ## Recently added
 
 <!-- fresh:start -->
+- 2026-11-30 — [Does Claude sabotage ML research? What the evidence shows](https://derob98.github.io/ailmanac/docs/models/does-claude-sabotage-ml-research)
+- 2026-11-30 — [GGUF Malware: The Chat Template Is a Program, and the File Has a Basement](https://derob98.github.io/ailmanac/docs/security/gguf-chat-template-malware)
 - 2026-11-30 — [Skills over MCP: Server-Delivered Skills](https://derob98.github.io/ailmanac/docs/claude-code/mcp-skills)
 - 2026-11-12 — [Claude Sheets, Whiteboards & Meetings](https://derob98.github.io/ailmanac/docs/claude-app/sheets-whiteboards-and-meetings)
 - 2026-11-12 — [When Auto Mode Fails Closed](https://derob98.github.io/ailmanac/docs/claude-code/auto-mode-fails-closed)
 - 2026-11-12 — [Worse Together: When Every User Brings Their Own Agent](https://derob98.github.io/ailmanac/docs/frontiers/worse-together-multi-user-agents)
 - 2026-11-11 — [AI Formal Verification: 6.5M Lines of Proof on 26,000 Lines of Trust](https://derob98.github.io/ailmanac/docs/frontiers/ai-formal-verification-alphaproof-code)
 - 2026-11-11 — [llama-modchip: a 284B model on 64 GB of RAM, read honestly](https://derob98.github.io/ailmanac/docs/models/llama-modchip-284b-on-64gb-cpu)
-- 2026-11-11 — [Tool Calling Across Providers](https://derob98.github.io/ailmanac/docs/models/tool-calling-across-providers)
-- 2026-11-10 — [Claude Fable 5.2: The Migration Field Guide](https://derob98.github.io/ailmanac/docs/models/fable-5-2-field-guide)
 <!-- fresh:end -->
 
 Everything new is listed on the site under [What's New](https://derob98.github.io/ailmanac/docs/whats-new/models-and-pricing).
