@@ -124,8 +124,8 @@ Three numbers worth pinning:
 
 ## Deprecation timeline you need to plan around
 
-- **Opus 4.1 (`claude-opus-4-1-20250805`)** retires **5 August 2026** — eleven days from Opus 5's launch. If any production surface still pins Opus 4.1, migrate this week.
-- **Opus 4.5 / 4.6 / 4.7 / 4.8** remain available as "Legacy models" in the platform overview, but expect standard 12-month deprecation cycles. Treat Opus 5 as the migration target for anything new.
+- **Opus 4.1 (`claude-opus-4-1-20250805`)** **retired on 5 August 2026**, eleven days after Opus 5's launch. Any surface still pinned to it is already failing on the Claude API.
+- **Opus 4.5 was deprecated on 23 November 2026 and retires 22 January 2027**; Anthropic's recommended replacement is `claude-opus-5-5`. **Opus 4.6 / 4.7 / 4.8** are still Active, as is Opus 5 itself (not sooner than 24 July 2027). See [Deprecation & Migration Watch](/docs/whats-new/deprecations).
 - **Opus 5's model ID is a pinned snapshot**, not an evergreen pointer. Starting with the 4.6 generation, the dateless-ID format still means "fixed snapshot." A future `claude-opus-5-1` would be a new ID, not a silent upgrade of `claude-opus-5`.
 
 ## Try it — one command

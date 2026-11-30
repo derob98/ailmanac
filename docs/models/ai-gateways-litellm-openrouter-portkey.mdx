@@ -125,12 +125,12 @@ client = openai.OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="anthropic/claude-sonnet-4.5",
+    model="anthropic/claude-sonnet-5.5",
     extra_body={
         # Ordered fallback. If the first model 429s, is down, or is
         # rejected by moderation, OpenRouter tries the next one.
         "models": [
-            "anthropic/claude-sonnet-4.5",
+            "anthropic/claude-sonnet-5.5",
             "openai/gpt-5.4",
             "google/gemini-2.5-pro",
         ],

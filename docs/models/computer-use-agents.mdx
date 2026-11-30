@@ -21,14 +21,14 @@ For the *shared-login* variant — an agent that drives a real Chromium session 
 
 <Callout type="objectives" items={[
   "Understand the agent loop all three providers share — and the three places they diverge",
-  "Fix the coordinate bug that silently breaks most first attempts (Retina, downscaling, and image size limits)",
+  "Fix the coordinate bug that breaks most first attempts (Retina, downscaling, and image size limits)",
   "Know each provider's safety gate, because it is part of the protocol, not an optional add-on",
   "Read OSWorld honestly: what the human baseline actually means",
   "Pick reasoning effort correctly — the cheapest setting is not the one you would guess",
 ]} />
 
-<VerifyNote lastVerified="2026-07-14" source="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool">
-Model names, beta headers, pixel limits and benchmark scores in this space move fast, and every provider still labels its computer-use surface as preview or beta. The *mechanics* below are durable; re-check any specific number, header or model id against the provider docs linked in Sources before you ship.
+<VerifyNote lastVerified="2026-11-30" source="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool">
+Model names, beta headers, pixel limits and benchmark scores in this space move fast. Anthropic's `computer_toolset_20260801` needs no beta header, while its earlier `computer_2025…` tool versions are still beta. The *mechanics* below are durable; re-check any specific number, header or model id against the provider docs linked in Sources before you ship.
 </VerifyNote>
 
 ## The loop everyone shares
@@ -51,13 +51,13 @@ The divergence is not "which one is smarter." It is the *contract*.
 
 | | Anthropic (Claude) | OpenAI (GPT) | Google (Gemini) |
 |---|---|---|---|
-| **Action space** | Raw desktop primitives: `screenshot`, `left_click`, `type`, `key`, `scroll`, `drag`, `hold_key`, `wait`, plus `zoom` on the newest tool version | Structured UI actions: `click`, `double_click`, `scroll`, `type`, `keypress`, `drag`, `move`, `wait`, `screenshot` | Semantic actions: not just `click`/`type` but `navigate`, `go_back`, `go_forward`, `open_app`, `long_press` — the browser and mobile concepts are first-class |
-| **Coordinates** | You send pixel dimensions; the model returns raw pixel coordinates in *that* space | Same pixel contract, with recommended desktop sizes | Same, with an `intent` field explaining the reasoning behind each action |
-| **Loop plumbing** | Tool result blocks carrying an image | `computer_call` → `computer_call_output` keyed by `call_id`; `previous_response_id` carries history so you don't resend it | Function call → `function_result` with a fresh screenshot |
-| **Safety gate** | Injection classifiers run automatically on screenshots | `pending_safety_checks` you must explicitly acknowledge | `safety_decision` with policy categories |
-| **Sweet spot** | General desktop / OS-level control | Desktop and browser, plus a code-execution path | Browser-first; strong on mobile; explicitly *not* optimized for desktop OS control |
+| **Action space** | 17 desktop primitives, each its own member tool of `computer_toolset_20260801`: `screenshot`, `zoom`, `left_click`, `left_click_drag`, `type`, `key`, `scroll`, `hold_key`, `wait`… | Structured UI actions: `click`, `double_click`, `scroll`, `type`, `keypress`, `drag`, `move`, `wait`, `screenshot` | One set per environment: browser adds `navigate`, `go_back`, `go_forward`; mobile adds `open_app`, `list_apps`, `long_press`; desktop is OS-level mouse and keyboard commands |
+| **Coordinates** | Pixels of the screenshot you returned. The toolset takes no display dimensions | Pixels; if you downscale the screenshot, you map coordinates back | **Normalized to a 1000×1000 grid** (0–999 on each axis), whatever the screen size. Each action also carries an `intent` field |
+| **Loop plumbing** | Often several `tool_use` blocks per turn; run them in order, answer **every** one, echo `toolset_name` | `computer_call` with an ordered `actions` array → `computer_call_output` keyed by `call_id`; `previous_response_id` carries history so you don't resend it | Function call → `function_result` with a fresh screenshot |
+| **Safety gate** | Injection classifiers automatically scan what the tool returns | `pending_safety_checks` you must explicitly acknowledge | `safety_decision` with policy categories |
+| **Sweet spot** | General desktop / OS-level control | Desktop and browser, plus a code-execution path | Browser, Android mobile, and desktop, chosen per request |
 
-That last Anthropic/Google row is the one that decides architecture. Google's action space is **semantic** — `go_back` is a concept the model can name. Anthropic's is **mechanical** — going back means the model must find and click the back button, or press the right key combination. Semantic actions are more reliable inside a browser and useless outside one. Mechanical primitives work anywhere and fail more often.
+The action-space row is the one that decides architecture. Google's browser and mobile sets are **semantic** — `go_back` is a concept the model can name. Anthropic's computer use is **mechanical** — going back means the model must find and click the back button, or press the right key combination. Semantic actions only exist where the environment defines them; mechanical primitives work anywhere. (For work that stays inside webpages, Anthropic now points to a separate [browser use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-tool) whose members act on the page itself.)
 
 So: porting a computer-use agent between providers is **not** a model swap. It is rewriting the harness's action executor. Budget accordingly. (Same lesson as [Coding Agent CLIs Compared](/docs/models/coding-agent-clis-compared): the harness, not the model, is the thing you're actually married to.)
 
@@ -75,25 +75,33 @@ macOS Retina displays capture screenshots at a device pixel ratio of 2 — the i
 
 Fix: downscale by 2 before sending, **or** halve the coordinates the model returns. Not both.
 
-### 2. The API silently downscales oversized images
+### 2. Oversized images: rejected on the new toolset, silently downscaled elsewhere
 
-Models have image size limits — and they differ *between models from the same lab*. Claude Sonnet 5, Opus 4.8 and Opus 4.7 accept up to **2576 pixels** on the long edge; earlier Claude models accept **1568 pixels** and roughly 1.15 megapixels total.
+Models have image size limits — and they differ *between models from the same lab*. Claude Opus 4.7 and later models, including every model that supports `computer_toolset_20260801`, accept up to **2,576 pixels** on the long edge *and* **4,784 visual tokens** in total (`⌈width / 28⌉ × ⌈height / 28⌉`, roughly 3.75 megapixels). Earlier Claude models accept **1,568 pixels** and roughly 1.15 megapixels. Check both limits: a screenshot can pass the long-edge test and still exceed the token total.
 
-Here is the trap: if you send something bigger, the API **downscales it for you** rather than erroring. The model then returns coordinates in the space of the image *it* saw — and you never learned the scale factor, because the resize happened server-side. Only genuinely enormous images (over ~8,000 px on a side) get rejected outright with a validation error.
+What happens above the limit now depends on the tool:
 
-So the "helpful" behavior is the bug. **Always resize client-side**, set `display_width_px`/`display_height_px` to the dimensions you actually sent, and scale returned coordinates back up yourself.
+- **`computer_toolset_20260801` fails loudly.** The API doesn't downscale for you; an oversized screenshot or zoom image is rejected with a validation error.
+- **Elsewhere, the trap is silent.** Ordinary image inputs are **downscaled for you**, as older computer-tool integrations relied on. The model then returns coordinates in the space of the image *it* saw, and you never learned the scale factor. OpenAI documents the same hazard: even `detail: "original"` can resize images that exceed the model's limits.
+
+Either way the fix is identical: **always resize client-side**, remember the factor, and scale returned coordinates back up yourself. Only the older Claude tool versions also want `display_width_px`/`display_height_px` set to the dimensions you actually sent — the toolset **rejects** those fields.
 
 ### 3. Detail settings and aspect ratio
 
-On OpenAI's tool, screenshots should use `detail: "original"` — both `"high"` and `"low"` degrade click accuracy for this task specifically. And if you resize without preserving aspect ratio, clicks land in the right *region* and miss the *target*.
+On OpenAI's tool, prefer `detail: "original"` on screenshots: OpenAI says it preserves resolution and improves click accuracy, at the cost of more input tokens. On Gemini, remember to convert: `x / 1000 * screen_width`. And if you resize without preserving aspect ratio, clicks land in the right *region* and miss the *target*.
 
 <PromptCard title="Coordinate scaling — the shape of the fix">
 {`# Before sending: shrink to fit the model's image limit, remember the factor.
-LONG_EDGE_LIMIT = 2576   # check YOUR model's limit; older Claude models: 1568
+# Claude Opus 4.7 and later. Older Claude models: 1568 px and ~1.15 MP.
+import math
+LONG_EDGE_LIMIT, MAX_VISUAL_TOKENS = 2576, 4784
 
 scale = min(1.0, LONG_EDGE_LIMIT / max(width, height))
-sent_w, sent_h = round(width * scale), round(height * scale)
-# -> send the resized image, and declare display_width_px=sent_w, display_height_px=sent_h
+sent_w, sent_h = int(width * scale), int(height * scale)
+while math.ceil(sent_w / 28) * math.ceil(sent_h / 28) > MAX_VISUAL_TOKENS:
+    scale *= 0.99
+    sent_w, sent_h = int(width * scale), int(height * scale)
+# -> send the resized image. computer_toolset_20260801 takes no display dimensions.
 
 # After the model replies: map its coordinates back to the real screen.
 real_x, real_y = model_x / scale, model_y / scale
@@ -104,28 +112,41 @@ real_x, real_y = model_x / scale, model_y / scale
 
 | Symptom | Almost certainly |
 |---|---|
-| Clicks consistently offset in one direction | Your declared `display_width_px`/`display_height_px` don't match the image you actually sent |
+| Clicks consistently offset in one direction | Coordinates from the screenshot's pixel space are applied to a display of a different size, unscaled |
 | Clicks land in the right area but miss small targets | Detail lost to downscaling, or aspect ratio distorted on resize |
 | Accuracy poor everywhere | Resolution too *low* — try 1280x720 as a floor |
-| Model misreads tiny text (tab titles, filenames, line numbers) | It needs to zoom, and you didn't enable it |
+| Model misreads tiny text (tab titles, filenames, line numbers) | It needs to zoom, and you disabled or didn't implement `zoom` |
 
-**Resolution guidance, from the vendors themselves:** Anthropic suggests 1024x768 or 1280x720 for general desktop, 1280x800 or 1366x768 for web apps, and explicitly says to avoid going above 1920x1080. OpenAI recommends 1440x900 or 1600x900. Bigger is *not* better — you pay tokens for pixels and then throw the detail away in the downscale.
+**Resolution guidance, from the vendors themselves:** Anthropic suggests 1024x768 or 1280x720 for general desktop, 1280x800 or 1366x768 for web apps, and explicitly says to avoid going above 1920x1080. OpenAI's current examples use a 1440x900 viewport. Bigger is *not* better — you pay tokens for pixels and then throw the detail away in the downscale.
 
 ### The zoom escape hatch
 
-Claude's newest computer tool version (`computer_20251124`) adds a `zoom` action, off by default — you must set `enable_zoom: true`. With it on, Claude zooms into a region when it needs to read small text that isn't legible at the screenshot's base resolution: sidebar filenames, tab titles, status-bar text, line numbers, button labels.
+In `computer_toolset_20260801`, `zoom` is one of the 17 members and is **on by default**: implement it, or withhold it with `"configs": {"zoom": {"enabled": false}}`. (In the older `computer_20251124` it was off until you set `enable_zoom: true`.) With it on, Claude zooms into a region when it needs to read small text that isn't legible at the screenshot's base resolution: sidebar filenames, tab titles, status-bar text, line numbers, button labels.
 
 Non-obvious operational note: if Claude *isn't* zooming when you expect it to, the fix is usually to ask about **a specific region or element** rather than about the screen as a whole.
+
+### Moving off `computer_20251124`
+
+Claude Fable 5.2, Mythos 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5 take computer use through `{"type": "computer_toolset_20260801"}` and return a **400** for tool versions they don't accept, such as `computer_20251124` on the Claude API. (On Amazon Bedrock those models still accept it.) In the other direction, Opus 4.7, Opus 4.6 and Sonnet 4.6 support *only* `computer_20251124`, behind the `computer-use-2025-11-24` beta header. Changing the type string is not enough:
+
+<Steps items={[
+  {title: "Strip the old fields", body: "Drop the beta header, and delete name, display_width_px, display_height_px, display_number and enable_zoom from the tools entry. The toolset rejects each of those fields."},
+  {title: "Dispatch on name plus toolset_name", body: "There is no input.action any more. The action is the tool_use block's name, and the block carries toolset_name: computer. Echo that toolset_name on every tool_result."},
+  {title: "Handle batches", body: "Claude often returns several actions in one turn. Run them in order and stop at the first failure. Every block needs a result: answer the skipped ones with is_error true and exactly 'Not executed: an earlier computer action in this turn failed.' Leaving one unanswered fails the request. If you can't run batches yet, set disable_parallel_tool_use in tool_choice."},
+  {title: "Confirm before each block, not each turn", body: "A batch can complete a multistep action inside a single turn. If a human approves consequential actions, check before every block runs."},
+  {title: "Honor repeat on key", body: "The key member takes an optional repeat from 1 to 100. A handler that ignores unknown fields presses the key once."},
+  {title: "Stop pruning old screenshots", body: "On Fable 5.2, Fable 5.1, Mythos 5.2, Mythos 5.1, Opus 5.5, Sonnet 5.5 and Haiku 5.5, removing an earlier screenshot invalidates every later thinking block in the history. Past 20 images per request, a stricter per-image size limit applies to all of them, so resize smaller instead of pruning."},
+]} />
 
 ## Safety gates are part of the protocol
 
 Do not treat this as a bolt-on. In all three APIs, the safety mechanism changes the shape of your loop.
 
-**Anthropic** trained the model to resist prompt injection *and* runs classifiers over your prompts automatically when the computer-use tools are in play. When a classifier spots a likely injection **in a screenshot**, it steers the model to ask the user for confirmation before the next action. That is great with a human present and actively wrong for an unattended pipeline — which is why there is an opt-out, gated behind contacting support.
+**Anthropic** trained the model to resist prompt injection *and* runs classifiers over your prompts automatically when the computer-use tools are in play. When a classifier spots a likely injection **in what the tool returns, such as a screenshot**, it steers the model to check whether the instruction really came from the user before acting on it. That is great with a human present and a poor fit for an unattended pipeline — which is why there is an opt-out, gated behind contacting support.
 
 **OpenAI** surfaces `pending_safety_checks` that your code must explicitly acknowledge (`acknowledged_safety_checks`) before the loop proceeds. The gate is in your hands, and skipping it is a decision you make in code.
 
-**Google** returns a `safety_decision` — allowed, `require_confirmation`, or blocked — driven by policy categories including `FINANCIAL_TRANSACTIONS`, `COMMUNICATION_TOOL`, `ACCOUNT_CREATION`, `SENSITIVE_DATA_MODIFICATION` and `LEGAL_TERMS_AND_AGREEMENTS`. Prompt-injection screening of screenshots is available as an opt-in.
+**Google** returns a `safety_decision` — allowed, `require_confirmation`, or blocked — driven by policy categories including `FINANCIAL_TRANSACTIONS`, `COMMUNICATION_TOOL`, `ACCOUNT_CREATION`, `SENSITIVE_DATA_MODIFICATION` and `LEGAL_TERMS_AND_AGREEMENTS`. You can override some categories, but Google warns the model may still ask, so always handle the decision. Prompt-injection screening of screenshots is available as an opt-in.
 
 The threat is real and specific: **a screenshot is untrusted input.** Text rendered on a webpage, in an image, in a PDF the agent opened — all of it reaches the model through the same channel as your instructions. Anthropic's own docs note that Claude will, in some circumstances, follow instructions found in content even when they conflict with yours. Every provider's mitigation converges on the same three rules: isolate the environment, keep a human on high-impact actions, and treat everything on screen as hostile.
 
@@ -146,23 +167,23 @@ Treat OSWorld as evidence the *capability* exists, and your own eval set as the 
 
 ## The reasoning-effort result nobody expects
 
-For Claude computer use specifically, Anthropic's internal benchmarking gives guidance that inverts the usual intuition:
+Anthropic's internal benchmarking gives guidance that inverts the usual intuition. It is published only for the models that use the older `computer_20251124` tool, so treat it as a hypothesis to test on newer ones (several of which can't turn thinking off anyway):
 
 - **Opus 4.7:** `high` effort as the default; drop to `low` for high-throughput or cost-sensitive workloads.
 - **Sonnet 4.6 and Opus 4.6:** `medium` is the best accuracy-to-cost ratio. **Avoid `max`** — on UI tasks it adds token cost without improving accuracy.
 - The counterintuitive one: on those models, **`low` effort uses *fewer* output tokens than disabling thinking entirely.** A little thinking prevents mistakes, and mistakes cost you retries — and retries cost far more tokens than the thinking did.
 
-So "turn thinking off to save money" is, for computer use, often wrong. Cheapest is a *little* thinking.
+So on those models, "turn thinking off to save money" is often wrong for computer use.
 
-One more model-selection wrinkle: mechanical click precision is not the same axis as intelligence. Sonnet 4.6 is *more* mechanically precise at clicking than Opus 4.6, and more robust when screenshots have been heavily downscaled. Opus 4.7 narrows that gap and raises the pixel limit, so it needs less downscaling in the first place.
+One more model-selection wrinkle, again among the `computer_20251124` models: mechanical click precision is not the same axis as intelligence. Sonnet 4.6 is *more* mechanically precise at clicking than Opus 4.6, and more robust when screenshots have been heavily downscaled. Opus 4.7 narrows that gap and raises the pixel limit, so it needs less downscaling in the first place.
 
 <Flashcards cards={[
   {front: "Why do clicks land at half the intended position on a Mac?", back: "Retina captures at device pixel ratio 2 — the screenshot is 2x the logical coordinate space. Downscale the image by 2, or halve the returned coordinates. Not both."},
-  {front: "Why is server-side image downscaling a trap?", back: "The API resizes oversized screenshots instead of erroring. The model returns coordinates in the space of the image it saw, and you never learned the scale factor. Always resize client-side."},
-  {front: "Claude image limits for computer use", back: "Sonnet 5 / Opus 4.8 / Opus 4.7: up to 2576 px on the long edge. Earlier models: 1568 px and ~1.15 MP. Over ~8000 px a side is rejected outright."},
+  {front: "Why is server-side image downscaling a trap?", back: "The model returns coordinates in the space of the image it saw, and you never learned the scale factor. computer_toolset_20260801 now rejects oversized screenshots with a validation error instead. Always resize client-side."},
+  {front: "Claude image limits for computer use", back: "Opus 4.7 and later: 2,576 px on the long edge and 4,784 visual tokens. Earlier models: 1,568 px and ~1.15 MP. With computer_toolset_20260801, anything over the limit is rejected."},
   {front: "OSWorld human baseline", back: "~72.4% — not 100%. The tasks are genuinely hard, and the original best model score was 12.24%."},
   {front: "Cheapest reasoning effort for Claude computer use", back: "Not 'off'. On Sonnet 4.6 / Opus 4.6, `low` uses fewer output tokens than disabling thinking, because fewer mistakes means fewer retries. Avoid `max` on UI tasks."},
-  {front: "Gemini's action space vs Anthropic's", back: "Gemini is semantic and browser-first (navigate, go_back, open_app); Anthropic is mechanical desktop primitives. Semantic is more reliable in a browser and useless outside one."},
+  {front: "Gemini's action space vs Anthropic's", back: "Gemini picks a set per environment, with semantic actions in browser (navigate, go_back) and mobile (open_app), and 0–999 normalized coordinates. Claude computer use is mechanical desktop primitives in screenshot pixels."},
   {front: "safety_decision / pending_safety_checks", back: "Google returns a safety_decision (allowed / require_confirmation / blocked) by policy category; OpenAI returns pending_safety_checks your code must acknowledge before continuing. The gate is in the loop, not around it."},
 ]} />
 
@@ -170,7 +191,7 @@ One more model-selection wrinkle: mechanical click precision is not the same axi
 
 <Steps items={[
   {title: "Sandbox first, always", body: "A container or VM with nothing valuable in it. Every provider says this and they all mean it: the agent will eventually click something you did not intend."},
-  {title: "Pin the coordinate space", body: "Capture, resize client-side to your model's limit, declare the exact dimensions you sent, and keep the scale factor. Write this once and never think about it again."},
+  {title: "Pin the coordinate space", body: "Capture, resize client-side to your model's limit, and keep the scale factor (or convert from Gemini's 0–999 grid). Write this once and never think about it again."},
   {title: "Cap the loop", body: "Termination is 'no further action returned' — which never fires if the agent is stuck in a modal it can't dismiss. Add a max-step budget and a stall detector (identical screenshots N times running)."},
   {title: "Decide your safety-gate policy explicitly", body: "Human-in-the-loop, or unattended with an opt-out and a narrower blast radius. Do not discover this by accident when a confirmation prompt deadlocks your cron job."},
   {title: "Build a ten-task eval before you build feature two", body: "Execution-verified, like OSWorld does it: check the world changed, not that the agent said it did. This is the only number about your system that means anything."},
@@ -184,15 +205,15 @@ That last step is the strategic one. Computer use is the universal adapter for s
     q: "Your computer-use agent's clicks are consistently offset in one direction. What is the most likely cause?",
     options: [
       "The model is not intelligent enough for UI tasks",
-      "The declared display dimensions don't match the image dimensions actually sent",
+      "Coordinates from the screenshot's pixel space are applied unscaled to a display of a different size",
       "The screen resolution is too high for the application",
       "You need to enable extended thinking"
     ],
     answer: 1,
-    explain: "A consistent directional offset is the signature of a coordinate-space mismatch — classically a Retina 2x capture, or an image the API downscaled server-side while your declared display_width_px/display_height_px still described the original. Resize client-side and declare exactly what you sent."
+    explain: "A consistent directional offset is the signature of a coordinate-space mismatch — classically a Retina 2x capture, or a screenshot you resized without scaling the returned coordinates back up. Resize client-side and keep the factor."
   },
   {
-    q: "Why is relying on the API's automatic downscaling of oversized screenshots a bug rather than a convenience?",
+    q: "Where an API automatically downscales oversized screenshots, why is relying on it a bug rather than a convenience?",
     options: [
       "It makes the request slower",
       "It strips colour information the model needs",
@@ -200,7 +221,7 @@ That last step is the strategic one. Computer use is the universal adapter for s
       "It causes the request to be rejected"
     ],
     answer: 2,
-    explain: "The resize happens server-side, so your code has no scale factor. The model's coordinates are correct — for an image you never saw. Resize client-side so you own the factor."
+    explain: "The resize happens server-side, so your code has no scale factor. The model's coordinates are correct — for an image you never saw. Resize client-side so you own the factor. (Claude's computer_toolset_20260801 rejects oversized screenshots instead.)"
   },
   {
     q: "For Claude computer use on Sonnet 4.6, which reasoning-effort setting typically costs the FEWEST output tokens?",
@@ -239,11 +260,11 @@ That last step is the strategic one. Computer use is the universal adapter for s
 
 ## Sources & further reading
 
-- [Anthropic — Computer use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool) — beta headers, action set, image limits, coordinate scaling, effort guidance, injection classifiers.
-- [OpenAI — Computer use guide](https://developers.openai.com/api/docs/guides/tools-computer-use) — the `computer_call` / `computer_call_output` loop, safety checks, recommended resolutions.
-- [Google — Gemini computer use](https://ai.google.dev/gemini-api/docs/computer-use) — the semantic action space across browser, mobile and desktop; `safety_decision` policy categories.
+- [Anthropic — Computer use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool) — member tools, batch actions, the `computer_20251124` migration, image limits, coordinate scaling, injection classifiers.
+- [OpenAI — Computer use guide](https://developers.openai.com/api/docs/guides/tools-computer-use) and [integration recipes](https://developers.openai.com/api/docs/guides/tools-computer-use-integration) — the `computer_call` / `computer_call_output` loop, safety checks, screenshot detail.
+- [Google — Gemini computer use](https://aistudio.google.com/docs/computer-use) — the action sets and normalized coordinates across browser, mobile and desktop; `safety_decision` policy categories.
 - [OSWorld](http://osworld-v1.xlang.ai/) and [xlang-ai/OSWorld](https://github.com/xlang-ai/OSWorld) — the benchmark, its execution-based verification, and the human baseline.
-- [anthropics/anthropic-quickstarts](https://github.com/anthropics/anthropic-quickstarts) — the `computer-use-demo` reference implementation (container, virtual display, agent loop).
+- [anthropics/claude-quickstarts](https://github.com/anthropics/claude-quickstarts) — the `computer-use-demo` reference implementation (container, virtual display, agent loop).
 - [openai/openai-cua-sample-app](https://github.com/openai/openai-cua-sample-app) — OpenAI's reference computer-use harness.
 - [browser-use/browser-use](https://github.com/browser-use/browser-use) — a widely used model-agnostic browser-agent harness, if you want the browser case without building the loop yourself.
 
