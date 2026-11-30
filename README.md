@@ -7,7 +7,7 @@
 [English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [Español](./README.es.md) · [Italiano](./README.it.md)
 
 <!-- stats:start -->
-**343 pages** · **313 interactive lessons** · **12 languages** · **32 pages re-verified in the last 30 days**
+**345 pages** · **315 interactive lessons** · **12 languages** · **34 pages re-verified in the last 30 days**
 <!-- stats:end -->
 
 <p>
@@ -80,6 +80,7 @@ One page of flags, commands, shortcuts, permission modes and file locations. Eve
 ## Recently added
 
 <!-- fresh:start -->
+- 2026-11-30 — [Skills over MCP: Server-Delivered Skills](https://derob98.github.io/ailmanac/docs/claude-code/mcp-skills)
 - 2026-11-12 — [Claude Sheets, Whiteboards & Meetings](https://derob98.github.io/ailmanac/docs/claude-app/sheets-whiteboards-and-meetings)
 - 2026-11-12 — [When Auto Mode Fails Closed](https://derob98.github.io/ailmanac/docs/claude-code/auto-mode-fails-closed)
 - 2026-11-12 — [Worse Together: When Every User Brings Their Own Agent](https://derob98.github.io/ailmanac/docs/frontiers/worse-together-multi-user-agents)
@@ -87,7 +88,6 @@ One page of flags, commands, shortcuts, permission modes and file locations. Eve
 - 2026-11-11 — [llama-modchip: a 284B model on 64 GB of RAM, read honestly](https://derob98.github.io/ailmanac/docs/models/llama-modchip-284b-on-64gb-cpu)
 - 2026-11-11 — [Tool Calling Across Providers](https://derob98.github.io/ailmanac/docs/models/tool-calling-across-providers)
 - 2026-11-10 — [Claude Fable 5.2: The Migration Field Guide](https://derob98.github.io/ailmanac/docs/models/fable-5-2-field-guide)
-- 2026-11-10 — [Muse Ember: The Executor Tier and the Band Nobody Priced](https://derob98.github.io/ailmanac/docs/models/muse-ember-executor-tier)
 <!-- fresh:end -->
 
 Everything new is listed on the site under [What's New](https://derob98.github.io/ailmanac/docs/whats-new/models-and-pricing).
