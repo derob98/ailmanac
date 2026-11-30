@@ -9,6 +9,13 @@ keywords: [agent harness, long-running agents, context window, external memory, 
 
 # Harnesses for Long-Running Agents
 
+<Callout type="objectives" items={[
+  "Why the session wall — not the model — is what breaks long-running agents",
+  "The two things a harness carries between sessions: artifacts and external memory",
+  "The initializer-and-worker split, and why starting and continuing are different jobs",
+  "A five-step checklist for designing a harness that survives failure"
+]} />
+
 Most guides optimize the model and the prompt. But once an agent's work is too big to finish in one context window — a multi-day refactor, a research project, a migration across hundreds of files — the thing that decides whether it succeeds is rarely the model. It's the **harness**: the scaffolding around the model that carries state forward, checks that progress is real, and recovers when a step goes wrong.
 
 A useful definition: **a harness encodes everything the model can't reliably do on its own.** The model reasons and acts within a turn; the harness makes those turns add up to something across sessions.
@@ -51,13 +58,35 @@ This is the [capability–reliability gap](/docs/frontiers/the-capability-reliab
 
 A practical checklist when work will outlast one window:
 
-- **Externalize state early.** Decide *now* where progress lives — a `PROGRESS.md`, a task list, commits — not when the context is already full.
-- **Make sessions resumable.** Each session should be able to start from artifacts alone. If it needs the previous chat to make sense, the harness is leaking state.
-- **Compact deliberately.** Summarize finished phases into memory before the window forces a messy truncation.
-- **Build in a checkpoint.** Give the agent a command that answers "is the work still correct?" — and have it run before declaring a step done.
-- **Plan for recovery.** Assume a session will fail mid-step. The next one should detect the half-done state and continue, not duplicate or corrupt it.
+<Steps items={[
+  {title: "Externalize state early", body: "Decide now where progress lives — a `PROGRESS.md`, a task list, commits — not when the context is already full."},
+  {title: "Make sessions resumable", body: "Each session should be able to start from artifacts alone. If it needs the previous chat to make sense, the harness is leaking state."},
+  {title: "Compact deliberately", body: "Summarize finished phases into memory before the window forces a messy truncation."},
+  {title: "Build in a checkpoint", body: "Give the agent a command that answers \"is the work still correct?\" — and have it run before declaring a step done."},
+  {title: "Plan for recovery", body: "Assume a session will fail mid-step. The next one should detect the half-done state and continue, not duplicate or corrupt it."}
+]} />
 
 The takeaway: for short tasks, optimize the prompt. For work that spans sessions, **optimize the harness** — it's the part that turns a capable model into a dependable one.
+
+<Flashcards cards={[
+  {front: "Harness", back: "The scaffolding around the model that encodes everything it can't reliably do on its own: carrying state, verifying progress, recovering from failure across sessions."},
+  {front: "Artifacts", back: "Durable outputs left in the world — committed code, a written plan, a progress log, updated tests — that the next session reads instead of re-deriving."},
+  {front: "Compaction", back: "Summarizing a completed phase into external memory before the window fills, trading verbose history for a compressed, reloadable summary."},
+  {front: "Initializer vs worker", back: "The initializer runs once to set up environment, config, codebase map and plan; the worker runs every later session, makes one increment, and leaves clear artifacts for the next."}
+]} />
+
+<Quiz questions={[
+  {q: "A new session can only make sense of its task by rereading the previous chat. What does that tell you?", options: ["The model is too small", "The harness is leaking state — sessions should resume from artifacts alone", "Compaction is working as intended", "The initializer ran twice"], answer: 1, explain: "Each session should be able to start from artifacts alone; needing the previous chat means the harness is leaking state."},
+  {q: "Why split the job into an initializer and a worker?", options: ["Workers can't call tools", "Starting the work and continuing it have different context needs, so re-initializing every session wastes the window", "The Agent SDK requires two models", "It removes the need for verification"], answer: 1, explain: "The initializer pays setup cost once; each worker makes one increment and leaves artifacts — conflating them wastes the window re-initializing every time."},
+  {q: "Why is verification part of the harness rather than an afterthought?", options: ["Errors compound across sessions — a wrong assumption early becomes the foundation for everything after", "Tests make the model faster", "Verification replaces external memory", "Linters reduce token cost"], answer: 0, explain: "A long-running agent compounds its own errors; checkable progress (tests, builds, a definition of done) catches drift early."}
+]} />
+
+<Callout type="takeaways" items={[
+  "For short tasks optimize the prompt; for work that spans sessions, optimize the harness",
+  "Bridge the session wall with artifacts and curated external memory, compacted deliberately",
+  "Split one-time setup (initializer) from incremental progress (worker)",
+  "Make progress checkable and sessions resumable — then plan for a session failing mid-step"
+]} />
 
 ## Next
 
