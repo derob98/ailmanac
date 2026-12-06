@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-10-25",
-  "totalPages": 320,
-  "verifiedPages": 262,
+  "generatedAt": "2026-12-06",
+  "totalPages": 344,
+  "verifiedPages": 287,
   "pages": [
     {
       "title": "The Admin API: automate your Claude org",
@@ -112,8 +112,8 @@
       "section": "api",
       "url": "/docs/api/inference-hooks",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/api/inference-hooks.mdx",
-      "lastVerified": "2026-08-06",
-      "source": "https://claude.com/blog/claude-enterprise-inference-hooks"
+      "lastVerified": "2026-11-09",
+      "source": "https://platform.claude.com/docs/en/manage-claude/inference-hooks"
     },
     {
       "title": "Managed Agents Domain Restrictions",
@@ -176,7 +176,7 @@
       "section": "api",
       "url": "/docs/api/mcp",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/api/mcp.mdx",
-      "lastVerified": "2026-07-20",
+      "lastVerified": "2026-11-30",
       "source": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector"
     },
     {
@@ -194,6 +194,14 @@
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/api/message-batches.mdx",
       "lastVerified": "2026-08-20",
       "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "title": "Message Threads — Send Only the New Turn",
+      "section": "api",
+      "url": "/docs/api/message-threads",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/api/message-threads.mdx",
+      "lastVerified": "2026-11-03",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/message-threads"
     },
     {
       "title": "Mid-Conversation System Messages",
@@ -316,6 +324,22 @@
       "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
     },
     {
+      "title": "The Usage & Cost Analytics API: Attribute Every Dollar",
+      "section": "api",
+      "url": "/docs/api/usage-cost-analytics",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/api/usage-cost-analytics.mdx",
+      "lastVerified": "2026-11-02",
+      "source": "https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api"
+    },
+    {
+      "title": "User Profiles & Enforcement: Don't Let One Customer Ban Your Whole Org",
+      "section": "api",
+      "url": "/docs/api/user-profiles-and-enforcement",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/api/user-profiles-and-enforcement.mdx",
+      "lastVerified": "2026-11-02",
+      "source": "https://platform.claude.com/docs/en/manage-claude/user-profiles"
+    },
+    {
       "title": "Vision, PDF & File Input",
       "section": "api",
       "url": "/docs/api/vision-pdf-files",
@@ -436,6 +460,14 @@
       "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
     },
     {
+      "title": "Personal Finance in Claude: what it reads, and the three privacy edges",
+      "section": "claude-app",
+      "url": "/docs/claude-app/personal-finance",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/claude-app/personal-finance.mdx",
+      "lastVerified": "2026-11-09",
+      "source": "https://support.claude.com/en/articles/18185620-use-personal-finance-with-claude"
+    },
+    {
       "title": "Plans, Limits & Billing",
       "section": "claude-app",
       "url": "/docs/claude-app/plans-and-billing",
@@ -458,6 +490,14 @@
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/claude-app/reflect-and-focus.mdx",
       "lastVerified": "2026-07-13",
       "source": "https://support.claude.com/en/articles/12138966-release-notes"
+    },
+    {
+      "title": "Claude Sheets, Whiteboards & Meetings",
+      "section": "claude-app",
+      "url": "/docs/claude-app/sheets-whiteboards-and-meetings",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/claude-app/sheets-whiteboards-and-meetings.mdx",
+      "lastVerified": "2026-11-12",
+      "source": "https://support.claude.com/en/articles/18324300-get-started-with-claude-sheets"
     },
     {
       "title": "Talking to Claude (Voice Mode)",
@@ -500,6 +540,14 @@
       "source": "https://code.claude.com/docs/en/changelog"
     },
     {
+      "title": "When Auto Mode Fails Closed",
+      "section": "claude-code",
+      "url": "/docs/claude-code/auto-mode-fails-closed",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/claude-code/auto-mode-fails-closed.mdx",
+      "lastVerified": "2026-11-12",
+      "source": "https://code.claude.com/docs/en/changelog"
+    },
+    {
       "title": "Background Tasks, /loop & Scheduling",
       "section": "claude-code",
       "url": "/docs/claude-code/background-tasks",
@@ -520,7 +568,7 @@
       "section": "claude-code",
       "url": "/docs/claude-code/checkpoints-and-rewind",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/claude-code/checkpoints-and-rewind.mdx",
-      "lastVerified": "2026-10-20",
+      "lastVerified": "2026-11-29",
       "source": "https://code.claude.com/docs/en/checkpointing"
     },
     {
@@ -540,6 +588,14 @@
       "source": "https://code.claude.com/docs/en/cli-reference"
     },
     {
+      "title": "Cloud Sessions: the VM Claude Code runs in when it isn't your laptop",
+      "section": "claude-code",
+      "url": "/docs/claude-code/cloud-sessions",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/claude-code/cloud-sessions.mdx",
+      "lastVerified": "2026-10-26",
+      "source": "https://code.claude.com/docs/en/cloud-environments"
+    },
+    {
       "title": "Context Budget Audit: /skill-doctor, Output Caps and the Six Numbers That Fill Your Window",
       "section": "claude-code",
       "url": "/docs/claude-code/context-budget-audit",
@@ -552,8 +608,8 @@
       "section": "claude-code",
       "url": "/docs/claude-code/context-management",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/claude-code/context-management.mdx",
-      "lastVerified": "2026-07-20",
-      "source": "https://code.claude.com/docs/en"
+      "lastVerified": "2026-11-08",
+      "source": "https://code.claude.com/docs/en/context-window"
     },
     {
       "title": "The /design Command: Artboards Before Code",
@@ -584,7 +640,7 @@
       "section": "claude-code",
       "url": "/docs/claude-code/headless-and-agent-sdk",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/claude-code/headless-and-agent-sdk.mdx",
-      "lastVerified": "2026-07-17",
+      "lastVerified": "2026-11-11",
       "source": "https://code.claude.com/docs/en/agent-sdk/overview"
     },
     {
@@ -612,11 +668,19 @@
       "source": "https://code.claude.com/docs/en/cross-session-messaging"
     },
     {
+      "title": "Skills over MCP: Server-Delivered Skills",
+      "section": "claude-code",
+      "url": "/docs/claude-code/mcp-skills",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/claude-code/mcp-skills.mdx",
+      "lastVerified": "2026-11-30",
+      "source": "https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers"
+    },
+    {
       "title": "The MCP Token Tax",
       "section": "claude-code",
       "url": "/docs/claude-code/mcp-token-cost",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/claude-code/mcp-token-cost.mdx",
-      "lastVerified": "2026-07-13",
+      "lastVerified": "2026-11-10",
       "source": "https://www.anthropic.com/engineering/advanced-tool-use"
     },
     {
@@ -624,7 +688,7 @@
       "section": "claude-code",
       "url": "/docs/claude-code/mcp",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/claude-code/mcp.mdx",
-      "lastVerified": "2026-08-06",
+      "lastVerified": "2026-11-10",
       "source": "https://code.claude.com/docs/en/mcp"
     },
     {
@@ -680,7 +744,7 @@
       "section": "claude-code",
       "url": "/docs/claude-code/plugins-marketplaces",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/claude-code/plugins-marketplaces.mdx",
-      "lastVerified": "2026-10-22",
+      "lastVerified": "2026-10-26",
       "source": "https://code.claude.com/docs/en/plugins"
     },
     {
@@ -728,7 +792,7 @@
       "section": "claude-code",
       "url": "/docs/claude-code/slash-commands",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/claude-code/slash-commands.mdx",
-      "lastVerified": "2026-10-22",
+      "lastVerified": "2026-11-11",
       "source": "https://code.claude.com/docs/en/skills"
     },
     {
@@ -744,7 +808,7 @@
       "section": "claude-code",
       "url": "/docs/claude-code/statusline",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/claude-code/statusline.mdx",
-      "lastVerified": "2026-09-23",
+      "lastVerified": "2026-10-26",
       "source": "https://code.claude.com/docs/en/statusline"
     },
     {
@@ -920,7 +984,7 @@
       "section": "foundations",
       "url": "/docs/foundations/privacy",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/foundations/privacy.mdx",
-      "lastVerified": "2026-07-30",
+      "lastVerified": "2026-11-09",
       "source": "https://www.anthropic.com/legal/privacy"
     },
     {
@@ -994,6 +1058,14 @@
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/frontiers/agents-under-kpi-pressure.mdx",
       "lastVerified": "2026-08-03",
       "source": "https://arxiv.org/abs/2512.20798"
+    },
+    {
+      "title": "AI Formal Verification: 6.5M Lines of Proof on 26,000 Lines of Trust",
+      "section": "frontiers",
+      "url": "/docs/frontiers/ai-formal-verification-alphaproof-code",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/frontiers/ai-formal-verification-alphaproof-code.mdx",
+      "lastVerified": "2026-11-11",
+      "source": "https://google-deepmind.github.io/code-verification/"
     },
     {
       "title": "Code Erosion: Why Your Agent Breaks What It Already Built",
@@ -1092,6 +1164,14 @@
       "source": "https://blog.codacy.com/ai-breaking-code-review-how-engineering-teams-survive-pr-bottleneck"
     },
     {
+      "title": "Weight-Space Programming: When One Model Debugs Another's Weights",
+      "section": "frontiers",
+      "url": "/docs/frontiers/weight-space-programming",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/frontiers/weight-space-programming.mdx",
+      "lastVerified": "2026-11-03",
+      "source": "https://rikiyat.github.io/blog/weight-space-programming/"
+    },
+    {
       "title": "When Agents Run a Business",
       "section": "frontiers",
       "url": "/docs/frontiers/when-agents-run-a-business",
@@ -1100,12 +1180,28 @@
       "source": "https://www.bottlenecklabs.com/blog/autonomously-run-businesses"
     },
     {
+      "title": "Worse Together: When Every User Brings Their Own Agent",
+      "section": "frontiers",
+      "url": "/docs/frontiers/worse-together-multi-user-agents",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/frontiers/worse-together-multi-user-agents.mdx",
+      "lastVerified": "2026-11-12",
+      "source": "https://alignment.anthropic.com/2026/worse-together/"
+    },
+    {
       "title": "A2A: The Agent-to-Agent Protocol",
       "section": "models",
       "url": "/docs/models/a2a-protocol-agent-to-agent",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/a2a-protocol-agent-to-agent.mdx",
       "lastVerified": "2026-07-20",
       "source": "https://a2a-protocol.org/latest/specification/"
+    },
+    {
+      "title": "The Third-Party Memory Layer: How claude-mem Actually Works",
+      "section": "models",
+      "url": "/docs/models/agent-memory-layer-claude-mem",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/agent-memory-layer-claude-mem.mdx",
+      "lastVerified": "2026-10-26",
+      "source": "Primary: the thedotmack/claude-mem repository — README.md, docs/architecture-overview.md (hook table and timeouts, data flow, worker port formula, SQLite schema, Chroma document naming, dedup hash, generator restart backoff, the exit-0/exit-2 degradation contract, the two session-id types), docs/security.md (cmem_ key prefix, SHA-256 storage, the local-dev bypass requiring two env vars, BullMQ/Redis notes), docs/ip-boundary.md (the open-core split), docs/expense-pricing/README.md (the cmem-observer to deepseek/deepseek-v4-flash mapping on/after 2026-08-08, and the ~98%-input working shape), and the GitHub release notes for v15.0.0, v15.0.2, v15.1.0, v15.2.0 and v15.2.1. Star count (103,252), licence (Apache-2.0), creation date (2025-08-31) and last push (2026-10-26) verified via the GitHub API on 2026-10-26. Pricing ($30/month after a 30-day trial) and the "
     },
     {
       "title": "Agent Payments: x402, MPP and AgentCore GA",
@@ -1248,7 +1344,7 @@
       "section": "models",
       "url": "/docs/models/computer-use-agents",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/computer-use-agents.mdx",
-      "lastVerified": "2026-07-14",
+      "lastVerified": "2026-11-30",
       "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool"
     },
     {
@@ -1272,8 +1368,8 @@
       "section": "models",
       "url": "/docs/models/deepseek-qwen-open-models",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/deepseek-qwen-open-models.mdx",
-      "lastVerified": "2026-06-28",
-      "source": "https://huggingface.co/models"
+      "lastVerified": "2026-11-09",
+      "source": "https://ollama.com/library"
     },
     {
       "title": "DeepSeek-V4.1-Flash: A 1M-Context Open Weight That Ties Opus 5 on DeepSWE (Sep 2026)",
@@ -1292,12 +1388,28 @@
       "source": "https://rits.shanghai.nyu.edu/ai/deepseek-v4-flash-vision-exp-open-weights"
     },
     {
+      "title": "Desktop Agents Without Pixels",
+      "section": "models",
+      "url": "/docs/models/desktop-agents-accessibility-tree",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/desktop-agents-accessibility-tree.mdx",
+      "lastVerified": "2026-11-02",
+      "source": "https://github.com/vercel-labs/agent-desktop"
+    },
+    {
       "title": "Diffusion LLMs: The Models That Don't Write Left to Right",
       "section": "models",
       "url": "/docs/models/diffusion-llms-parallel-text",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/diffusion-llms-parallel-text.mdx",
       "lastVerified": "2026-10-02",
       "source": "https://www.inceptionlabs.ai/models"
+    },
+    {
+      "title": "Does Claude sabotage ML research? What the evidence shows",
+      "section": "models",
+      "url": "/docs/models/does-claude-sabotage-ml-research",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/does-claude-sabotage-ml-research.mdx",
+      "lastVerified": "2026-11-30",
+      "source": "https://xinyadu.github.io/blog/claude-code-sabotage.html"
     },
     {
       "title": "DwarfStar (ds4) and the Rise of Overfit Inference Engines",
@@ -1322,6 +1434,14 @@
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/fable-5-1-field-guide.mdx",
       "lastVerified": "2026-10-21",
       "source": "https://support.claude.com/en/articles/14604842"
+    },
+    {
+      "title": "Claude Fable 5.2: The Migration Field Guide",
+      "section": "models",
+      "url": "/docs/models/fable-5-2-field-guide",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/fable-5-2-field-guide.mdx",
+      "lastVerified": "2026-11-10",
+      "source": "https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2"
     },
     {
       "title": "Claude Fable 5 & Mythos 5: The Flagship Field Guide",
@@ -1448,8 +1568,8 @@
       "section": "models",
       "url": "/docs/models/grok-for-claude-users",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/grok-for-claude-users.mdx",
-      "lastVerified": "2026-07-01",
-      "source": "https://docs.x.ai/developers/models"
+      "lastVerified": "2026-12-06",
+      "source": "https://docs.grok.com/developers/models"
     },
     {
       "title": "Claude Haiku 5.5: The 100K Price Cliff",
@@ -1548,6 +1668,14 @@
       "source": "https://arxiv.org/abs/2610.18861"
     },
     {
+      "title": "llama-modchip: a 284B model on 64 GB of RAM, read honestly",
+      "section": "models",
+      "url": "/docs/models/llama-modchip-284b-on-64gb-cpu",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/llama-modchip-284b-on-64gb-cpu.mdx",
+      "lastVerified": "2026-11-11",
+      "source": "https://github.com/synchopate/llama-modchip"
+    },
+    {
       "title": "Building Local AI Agents",
       "section": "models",
       "url": "/docs/models/local-ai-agents",
@@ -1610,6 +1738,14 @@
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/muse-code-and-spark-1-2.mdx",
       "lastVerified": "2026-08-06",
       "source": "https://research.meta.ai/blog/introducing-muse-code-and-muse-spark-1-2"
+    },
+    {
+      "title": "Muse Ember: The Executor Tier and the Band Nobody Priced",
+      "section": "models",
+      "url": "/docs/models/muse-ember-executor-tier",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/muse-ember-executor-tier.mdx",
+      "lastVerified": "2026-11-10",
+      "source": "Meta"
     },
     {
       "title": "Native Multi-Agent APIs: OpenAI's Responses Multi-Agent Beta vs Building It Yourself",
@@ -1764,6 +1900,14 @@
       "source": "https://genai.owasp.org/llm-top-10/"
     },
     {
+      "title": "Server-Side Conversation State Across Providers",
+      "section": "models",
+      "url": "/docs/models/server-side-conversation-state",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/server-side-conversation-state.mdx",
+      "lastVerified": "2026-11-03",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/message-threads"
+    },
+    {
       "title": "Sign in with ChatGPT",
       "section": "models",
       "url": "/docs/models/sign-in-with-chatgpt",
@@ -1826,6 +1970,14 @@
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/ternary-quantization-bonsai-2-27b.mdx",
       "lastVerified": "2026-09-22",
       "source": "PrismML launch post and the prism-ml/Ternary-Bonsai-2-27B-gguf model card and file listing on Hugging Face; PrismML-Eng/llama.cpp README (branch prism, 716 stars at check); ggml-org/llama.cpp discussion #22019; independent hands-on testing and benchmark tables published by MindStudio, DataCamp and Atomic Chat. Throughput, VRAM and retention figures are vendor or third-party measurements on specific hardware and will move as the fork, mainline kernels and published GGUF builds change — re-check the model card"
+    },
+    {
+      "title": "Tool Calling Across Providers",
+      "section": "models",
+      "url": "/docs/models/tool-calling-across-providers",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/models/tool-calling-across-providers.mdx",
+      "lastVerified": "2026-11-11",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
     },
     {
       "title": "Train Your Own Decision Model: Jeff, Jeeves and the DIY System One Stack (Sep 2026)",
@@ -1916,6 +2068,14 @@
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
     },
     {
+      "title": "Your Stack Choice Is an Agent Cost Lever",
+      "section": "playbooks",
+      "url": "/docs/playbooks/framework-choice-agent-cost",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/playbooks/framework-choice-agent-cost.mdx",
+      "lastVerified": "2026-11-02",
+      "source": "https://nolanlawson.com/2026/10/28/the-ai-cost-of-javascript-frameworks/"
+    },
+    {
       "title": "Learning & Studying",
       "section": "playbooks",
       "url": "/docs/playbooks/learning",
@@ -1938,6 +2098,14 @@
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/playbooks/research.mdx",
       "lastVerified": null,
       "source": null
+    },
+    {
+      "title": "Rolling Out a Coding Agent to Non-Engineers",
+      "section": "playbooks",
+      "url": "/docs/playbooks/rolling-out-coding-agents",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/playbooks/rolling-out-coding-agents.mdx",
+      "lastVerified": "2026-11-09",
+      "source": "https://techstrong.ai/agentic-ai/goldman-sachs-cuts-bankers-traders-off-from-ai-coding-tools-over-risk-concerns/"
     },
     {
       "title": "Writing & Content Creation",
@@ -2092,6 +2260,14 @@
       "source": "https://projectdiscovery.io/research/how-abliterated-models-can-get-you-pwned"
     },
     {
+      "title": "Capability Redaction: What Kimi K3.1 Pro's Cyber Cut Actually Bought",
+      "section": "security",
+      "url": "/docs/security/capability-redaction-open-weights",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/security/capability-redaction-open-weights.mdx",
+      "lastVerified": "2026-10-26",
+      "source": "Primary: Moonshot"
+    },
+    {
       "title": "ChatGPT's Ad Pixel and the __obi Cookie",
       "section": "security",
       "url": "/docs/security/chatgpt-ad-pixel-cross-site-tracking",
@@ -2138,6 +2314,14 @@
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/security/cryptographic-context-injection-grok.mdx",
       "lastVerified": "2026-08-22",
       "source": "https://adversa.ai/blog/cryptographic-context-injection-grok-data-theft/"
+    },
+    {
+      "title": "GGUF Malware: The Chat Template Is a Program, and the File Has a Basement",
+      "section": "security",
+      "url": "/docs/security/gguf-chat-template-malware",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/security/gguf-chat-template-malware.mdx",
+      "lastVerified": "2026-11-30",
+      "source": "https://malspark.com/blog/malicious-gguf-models-hugging-face/"
     },
     {
       "title": "GhostSplice: The Cross-Channel MCP Attack That Doubles Compliance",
@@ -2210,6 +2394,14 @@
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/security/mind-viruses-agent-to-agent-propagation.mdx",
       "lastVerified": "2026-08-25",
       "source": "arXiv 2608.10218 (Papadopoulos, Shah, Zimmerman, Lindsey, 2026), the frotaur/mindvirus-viruschain GitHub repo, and The Hacker News August 2026 coverage. Model susceptibility, exact percentages, and the immunization phrasing are drawn from the preprint and secondary technical reporting; specific numeric results may be refined in a v2 posting."
+    },
+    {
+      "title": "Your Permission Allowlist Is a Credential Store: 1,122 Leaking settings.local.json Files",
+      "section": "security",
+      "url": "/docs/security/permission-allowlists-leak-secrets",
+      "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/security/permission-allowlists-leak-secrets.mdx",
+      "lastVerified": "2026-11-10",
+      "source": "Apiiro"
     },
     {
       "title": "Prompt Injection Explained",
@@ -2328,8 +2520,8 @@
       "section": "start-here",
       "url": "/docs/start-here/landscape-map",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/start-here/landscape-map.mdx",
-      "lastVerified": null,
-      "source": null
+      "lastVerified": "2026-11-11",
+      "source": "https://platform.claude.com/docs"
     },
     {
       "title": "Learning Paths (Choose Your Track)",
@@ -2400,7 +2592,7 @@
       "section": "templates",
       "url": "/docs/templates/mcp-config",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/templates/mcp-config.mdx",
-      "lastVerified": "2026-08-10",
+      "lastVerified": "2026-11-10",
       "source": "https://modelcontextprotocol.io"
     },
     {
@@ -2528,7 +2720,7 @@
       "section": "whats-new",
       "url": "/docs/whats-new/deprecations",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/whats-new/deprecations.mdx",
-      "lastVerified": "2026-10-25",
+      "lastVerified": "2026-11-30",
       "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
     },
     {
@@ -2552,8 +2744,8 @@
       "section": "whats-new",
       "url": "/docs/whats-new/this-month",
       "editUrl": "https://github.com/derob98/ailmanac/tree/main/docs/whats-new/this-month.mdx",
-      "lastVerified": "2026-10-22",
-      "source": "https://platform.claude.com/docs/en/api/migration-2026-10-21"
+      "lastVerified": "2026-11-30",
+      "source": "https://platform.claude.com/docs/en/release-notes/overview"
     },
     {
       "title": "Claude has never seen 68% of the Claude Code docs",
