@@ -13,8 +13,8 @@ description: "Claude Code v2.1.319 removed the local classifier fallback — and
   "Catch the five other behavior changes from October–November 2026 that no release summary highlights"
 ]} />
 
-<VerifyNote lastVerified="2026-11-12" source="https://code.claude.com/docs/en/changelog">
-Every version, date and setting name on this page comes from Anthropic's official Claude Code changelog. Claude Code ships several releases a week — re-check the changelog for anything newer than v2.1.322 (November 10, 2026).
+<VerifyNote lastVerified="2026-12-07" source="https://code.claude.com/docs/en/changelog">
+Every version, date and setting name on this page comes from Anthropic's official Claude Code changelog. Claude Code ships several releases a week — re-check the changelog for anything newer than v2.1.337 (December 4, 2026).
 </VerifyNote>
 
 [Auto mode](/docs/claude-code/permissions) is the mode most people now run in: instead of prompting you for every action, a **safety classifier** screens each one. In **v2.1.319** (November 6, 2026) Anthropic changed what happens when that classifier can't be reached — and the change is not in anyone's "new features" list, because it isn't a feature. It's an enforcement decision that turns a previously-silent degradation into a hard stop.
@@ -46,6 +46,13 @@ Two related repairs landed in the same release, and both tell you that this fail
 
 - `/status` used to show **"Auto mode server: Enabled"** when the server-side review wasn't actually reaching the session — for example behind a gateway that drops it. So the diagnostic you'd reach for first was, until v2.1.319, confirming the opposite of the truth.
 - Auto mode used to **fail every turn** when a gateway answered `403` or `422` to the safety check. (A `403` with an `apiKeyHelper` is unchanged.)
+
+### December update: v2.1.337 extends it to the Agent SDK
+
+In **v2.1.337** (December 4, 2026) the changelog lists a further change: `claude -p` **and Agent SDK runs** now end with **`is_error: true`** and exit code **1** when auto mode could not check an action. Two consequences:
+
+- If you drive Claude Code from the [Agent SDK](/docs/claude-code/headless-and-agent-sdk) and only looked at the final text, check the result's `is_error` field — an unchecked action now marks the whole run as an error rather than passing quietly.
+- There is now a named opt-out: `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1`. Like `CLAUDE_CODE_AUTO_MODE_SERVER=0`, it hides the symptom rather than restoring the screen — use it only when a refused action really is acceptable for that job.
 
 ## Fixing a run that just started failing
 
