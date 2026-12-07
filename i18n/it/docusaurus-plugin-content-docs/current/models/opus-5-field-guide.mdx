@@ -124,8 +124,8 @@ Tre numeri da fissare:
 
 ## Timeline di deprecazione da pianificare
 
-- **Opus 4.1 (`claude-opus-4-1-20250805`)** va in ritiro il **5 agosto 2026** — undici giorni dal lancio di Opus 5. Se qualche superficie di produzione fissa ancora Opus 4.1, migra questa settimana.
-- **Opus 4.5 / 4.6 / 4.7 / 4.8** restano disponibili come "modelli Legacy" nella panoramica della piattaforma, ma aspettati cicli standard di deprecazione a 12 mesi. Tratta Opus 5 come il target di migrazione per tutto il nuovo.
+- **Opus 4.1 (`claude-opus-4-1-20250805`)** è stato **ritirato il 5 agosto 2026**, undici giorni dopo il lancio di Opus 5. Qualsiasi superficie ancora fissata su questo modello sta già fallendo sulla Claude API.
+- **Opus 4.5 è stato deprecato il 23 novembre 2026 e va in ritiro il 22 gennaio 2027**; il sostituto consigliato da Anthropic è `claude-opus-5-5`. **Opus 4.6 / 4.7 / 4.8** sono ancora Active, come lo stesso Opus 5 (non prima del 24 luglio 2027). Vedi [Deprecation & Migration Watch](/docs/whats-new/deprecations).
 - **Il model ID di Opus 5 è uno snapshot fissato**, non un puntatore evergreen. A partire dalla generazione 4.6, il formato dateless-ID significa ancora "snapshot fisso". Un futuro `claude-opus-5-1` sarebbe un ID nuovo, non un upgrade silenzioso di `claude-opus-5`.
 
 ## Provalo — un solo comando
@@ -242,3 +242,9 @@ claude --model claude-opus-5
 - [TheNextWeb — Opus 5 launch analysis](https://thenextweb.com/news/anthropic-claude-opus-5-launch-frontier-bench-coding) — cadenza di rilascio e confronto Fable 5
 - [BigGo Finance — Opus 5 pricing analysis](https://finance.biggo.com/news/f43fc4c1-53fd-4f49-9e0e-4246307a0391) — economia del fast mode e cambi al prompt cache
 - [Model deprecations — Anthropic](https://platform.claude.com/docs/en/about-claude/model-deprecations) — la data di ritiro di Opus 4.1 e la policy di ciclo di vita più ampia
+
+
+## Avanti
+
+- [Claude Opus 5.5: la guida sul campo](/docs/models/opus-5-5-field-guide) — il successore, rilasciato il 22 settembre 2026: $4/$20, letture da cache su un tier al 5% e altri quattro breaking change oltre a quelli descritti sopra
+- [Claude Sonnet 5: la guida sul campo](/docs/models/sonnet-5-field-guide)

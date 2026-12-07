@@ -124,8 +124,8 @@ Drei Zahlen, die es wert sind, festgehalten zu werden:
 
 ## Deprecation-Timeline, um die du planen musst
 
-- **Opus 4.1 (`claude-opus-4-1-20250805`)** wird am **5. August 2026** eingestellt — elf Tage nach dem Launch von Opus 5. Wenn irgendeine Produktionsoberfläche noch auf Opus 4.1 gepinnt ist, migriere diese Woche.
-- **Opus 4.5 / 4.6 / 4.7 / 4.8** bleiben als "Legacy-Modelle" in der Plattform-Übersicht verfügbar, aber erwarte Standard-12-Monats-Deprecation-Zyklen. Behandle Opus 5 als Migrationsziel für alles Neue.
+- **Opus 4.1 (`claude-opus-4-1-20250805`)** wurde am **5. August 2026 eingestellt**, elf Tage nach dem Launch von Opus 5. Jede Oberfläche, die noch darauf gepinnt ist, schlägt auf der Claude API bereits fehl.
+- **Opus 4.5 wurde am 23. November 2026 als deprecated markiert und wird am 22. Januar 2027 eingestellt**; Anthropics empfohlener Ersatz ist `claude-opus-5-5`. **Opus 4.6 / 4.7 / 4.8** sind weiterhin Active, ebenso Opus 5 selbst (nicht vor dem 24. Juli 2027). Siehe [Deprecation & Migration Watch](/docs/whats-new/deprecations).
 - **Opus 5s Modell-ID ist ein gepinnter Snapshot**, kein Evergreen-Pointer. Ab der 4.6-Generation bedeutet das datumlose ID-Format immer noch "fixed snapshot". Ein zukünftiges `claude-opus-5-1` wäre eine neue ID, kein stilles Upgrade von `claude-opus-5`.
 
 ## Probier's aus — ein Befehl
@@ -242,3 +242,9 @@ claude --model claude-opus-5
 - [TheNextWeb — Opus 5 Launch-Analyse](https://thenextweb.com/news/anthropic-claude-opus-5-launch-frontier-bench-coding) — Release-Kadenz und Fable 5 Vergleich
 - [BigGo Finance — Opus 5 Preisanalyse](https://finance.biggo.com/news/f43fc4c1-53fd-4f49-9e0e-4246307a0391) — Fast-Mode-Ökonomie und Prompt-Cache-Änderungen
 - [Modell-Deprecations — Anthropic](https://platform.claude.com/docs/en/about-claude/model-deprecations) — das Opus 4.1 Retirement-Datum und die breitere Lifecycle-Policy
+
+
+## Weiter
+
+- [Claude Opus 5.5: Der Field Guide](/docs/models/opus-5-5-field-guide) — der Nachfolger, veröffentlicht am 22. September 2026: 4 $/20 $, Cache-Reads auf einer 5-%-Stufe und vier weitere Breaking Changes zusätzlich zu den oben genannten
+- [Claude Sonnet 5: Der Field Guide](/docs/models/sonnet-5-field-guide)

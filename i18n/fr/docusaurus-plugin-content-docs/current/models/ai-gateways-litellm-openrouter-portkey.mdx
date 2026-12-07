@@ -125,12 +125,12 @@ client = openai.OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="anthropic/claude-sonnet-4.5",
+    model="anthropic/claude-sonnet-5.5",
     extra_body={
         # Ordered fallback. If the first model 429s, is down, or is
         # rejected by moderation, OpenRouter tries the next one.
         "models": [
-            "anthropic/claude-sonnet-4.5",
+            "anthropic/claude-sonnet-5.5",
             "openai/gpt-5.4",
             "google/gemini-2.5-pro",
         ],
@@ -248,4 +248,10 @@ Une erreur courante est d'installer une passerelle et de considérer le « multi
 - [Vercel AI Gateway — doc officielle](https://vercel.com/docs/ai-gateway) — modèles, fournisseurs, BYOK, observabilité
 - [Vercel AI Gateway — compatibilité de l'API Anthropic Messages](https://vercel.com/docs/ai-gateway/sdks-and-apis/anthropic-messages-api) — utiliser le SDK Anthropic via Vercel AI Gateway
 
-En rapport sur ce site : [Claude + Modèles Locaux : Patterns Hybrides](/docs/models/claude-plus-local-models) · [Porter des prompts entre modèles](/docs/models/porting-prompts-across-models) · [Traduction cross-IA](/docs/prompting/cross-ai-translation) · [Évaluations](/docs/power-user/evals) · [Ce que l'IA coûte chez les différents fournisseurs](/docs/models/what-ai-costs-across-providers)
+En rapport sur ce site : [La porte dérobée .pth : LiteLLM 1.107.0](/docs/security/pth-backdoor-litellm-supply-chain) — la seconde compromission d'**octobre 2026**, le mécanisme `.pth` derrière les deux, et pourquoi la journalisation des corps de réponse sur une passerelle est un entrepôt d'identifiants · [Patterns de routage de modèles](/docs/models/model-routing-patterns) — le guide éditorial des *patterns* que votre passerelle exécute · [Claude + Modèles Locaux : Patterns Hybrides](/docs/models/claude-plus-local-models) · [Porter des prompts entre modèles](/docs/models/porting-prompts-across-models) · [Traduction cross-IA](/docs/prompting/cross-ai-translation) · [Évaluations](/docs/power-user/evals) · [Ce que l'IA coûte chez les différents fournisseurs](/docs/models/what-ai-costs-across-providers) · [Proxys IA du marché gris (« Poison Claude »)](/docs/security/gray-market-ai-proxies) — le même mécanisme de routage, transformé en arme
+
+
+## Suite
+
+- [Agents de code locaux (et comment ils s'associent à Claude)](/docs/models/local-coding-agents)
+- [La porte dérobée .pth : LiteLLM 1.107.0 et le code qui s'exécute avant votre import](/docs/security/pth-backdoor-litellm-supply-chain) — avant de mettre une passerelle en production, lisez ce qui s'est produit deux fois en 2026 et quels contrôles ont réellement tenu

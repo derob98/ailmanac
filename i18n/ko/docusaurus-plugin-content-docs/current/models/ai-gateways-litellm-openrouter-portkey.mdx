@@ -125,12 +125,12 @@ client = openai.OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="anthropic/claude-sonnet-4.5",
+    model="anthropic/claude-sonnet-5.5",
     extra_body={
         # Ordered fallback. If the first model 429s, is down, or is
         # rejected by moderation, OpenRouter tries the next one.
         "models": [
-            "anthropic/claude-sonnet-4.5",
+            "anthropic/claude-sonnet-5.5",
             "openai/gpt-5.4",
             "google/gemini-2.5-pro",
         ],
@@ -248,4 +248,10 @@ print(response.model, "->", response.choices[0].message.content)`}
 - [Vercel AI Gateway — official docs](https://vercel.com/docs/ai-gateway) — models, providers, BYOK, observability
 - [Vercel AI Gateway — Anthropic Messages API compatibility](https://vercel.com/docs/ai-gateway/sdks-and-apis/anthropic-messages-api) — using the Anthropic SDK through Vercel AI Gateway
 
-관련 페이지: [Claude + Local Models: Hybrid Patterns](/docs/models/claude-plus-local-models) · [Porting prompts across models](/docs/models/porting-prompts-across-models) · [Cross-AI translation](/docs/prompting/cross-ai-translation) · [Evals](/docs/power-user/evals) · [What AI costs across providers](/docs/models/what-ai-costs-across-providers)
+관련 페이지: [.pth 백도어: LiteLLM 1.107.0](/docs/security/pth-backdoor-litellm-supply-chain) — **2026년 10월**의 두 번째 침해, 두 사건 모두의 배후에 있는 `.pth` 메커니즘, 그리고 게이트웨이의 응답 본문 로깅이 자격 증명 저장소가 되는 이유 · [모델 라우팅 패턴](/docs/models/model-routing-patterns) — 게이트웨이가 실행하는 *패턴*을 다루는 편집 가이드 · [Claude + 로컬 모델: 하이브리드 패턴](/docs/models/claude-plus-local-models) · [모델 간 프롬프트 이식](/docs/models/porting-prompts-across-models) · [AI 간 번역](/docs/prompting/cross-ai-translation) · [평가](/docs/power-user/evals) · [제공업체별 AI 비용](/docs/models/what-ai-costs-across-providers) · [회색 시장 AI 프록시(“Poison Claude”)](/docs/security/gray-market-ai-proxies) — 같은 라우팅 메커니즘이 무기화된 사례
+
+
+## 다음
+
+- [로컬 코딩 에이전트(그리고 Claude와 함께 쓰는 방법)](/docs/models/local-coding-agents)
+- [.pth 백도어: LiteLLM 1.107.0과 import 전에 실행되는 코드](/docs/security/pth-backdoor-litellm-supply-chain) — 프로덕션에서 게이트웨이를 돌리기 전에, 2026년에 두 번 벌어진 일과 실제로 버텨 낸 통제 수단을 읽어 보세요

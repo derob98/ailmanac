@@ -124,8 +124,8 @@ Trois chiffres à épingler :
 
 ## Calendrier de dépréciation à planifier
 
-- **Opus 4.1 (`claude-opus-4-1-20250805`)** est retiré le **5 août 2026** — onze jours après le lancement d'Opus 5. Si une surface de production épingle encore Opus 4.1, migrez cette semaine.
-- **Opus 4.5 / 4.6 / 4.7 / 4.8** restent disponibles comme « Modèles Legacy » dans l'aperçu de la plateforme, mais attendez-vous à des cycles de dépréciation standard de 12 mois. Traitez Opus 5 comme la cible de migration pour tout ce qui est nouveau.
+- **Opus 4.1 (`claude-opus-4-1-20250805`)** a été **retiré le 5 août 2026**, onze jours après le lancement d'Opus 5. Toute surface encore épinglée dessus échoue déjà sur la Claude API.
+- **Opus 4.5 a été déprécié le 23 novembre 2026 et sera retiré le 22 janvier 2027** ; le remplacement recommandé par Anthropic est `claude-opus-5-5`. **Opus 4.6 / 4.7 / 4.8** sont toujours Active, tout comme Opus 5 lui-même (pas avant le 24 juillet 2027). Voir [Suivi des dépréciations et migrations](/docs/whats-new/deprecations).
 - **L'ID de modèle d'Opus 5 est un snapshot épinglé**, pas un pointeur evergreen. Depuis la génération 4.6, le format d'ID sans date signifie toujours « snapshot fixe ». Un futur `claude-opus-5-1` serait un nouvel ID, pas une mise à niveau silencieuse de `claude-opus-5`.
 
 ## Essayez-le — une commande
@@ -242,3 +242,9 @@ claude --model claude-opus-5
 - [TheNextWeb — Analyse du lancement d'Opus 5](https://thenextweb.com/news/anthropic-claude-opus-5-launch-frontier-bench-coding) — cadence de sortie et comparaison Fable 5
 - [BigGo Finance — Analyse tarifaire d'Opus 5](https://finance.biggo.com/news/f43fc4c1-53fd-4f49-9e0e-4246307a0391) — économie du mode rapide et changements de prompt cache
 - [Dépréciations de modèles — Anthropic](https://platform.claude.com/docs/en/about-claude/model-deprecations) — la date de retrait d'Opus 4.1 et la politique de cycle de vie plus large
+
+
+## Suite
+
+- [Claude Opus 5.5 : le guide de terrain](/docs/models/opus-5-5-field-guide) — le successeur, sorti le 22 septembre 2026 : $4/$20, lectures de cache sur un palier à 5 %, et quatre changements cassants supplémentaires en plus de ceux ci-dessus
+- [Claude Sonnet 5 : le guide de terrain](/docs/models/sonnet-5-field-guide)

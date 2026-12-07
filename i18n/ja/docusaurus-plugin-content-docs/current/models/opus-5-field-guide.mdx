@@ -124,8 +124,8 @@ Opus 5 は `max` を `xhigh` の上の明示的な段階として導入します
 
 ## 計画すべき廃止タイムライン
 
-- **Opus 4.1(`claude-opus-4-1-20250805`)**は **2026 年 8 月 5 日**に引退 — Opus 5 ローンチから 11 日。本番の何かがまだ Opus 4.1 をピンしているなら、今週移行する。
-- **Opus 4.5 / 4.6 / 4.7 / 4.8** はプラットフォーム概要で「レガシーモデル」として利用可能なままだが、標準の 12 か月廃止サイクルを予想する。新しいものは Opus 5 を移行ターゲットとして扱う。
+- **Opus 4.1(`claude-opus-4-1-20250805`)**は、Opus 5 ローンチの 11 日後にあたる **2026 年 8 月 5 日に引退しました**。まだこのモデルにピンしている面は、Claude API ですでに失敗しています。
+- **Opus 4.5 は 2026 年 11 月 23 日に非推奨となり、2027 年 1 月 22 日に引退します**。Anthropic が推奨する置き換え先は `claude-opus-5-5` です。**Opus 4.6 / 4.7 / 4.8** は引き続き Active で、Opus 5 自体も同様です(2027 年 7 月 24 日より前には引退しません)。[非推奨と移行のウォッチ](/docs/whats-new/deprecations) を参照してください。
 - **Opus 5 のモデル ID はピンされたスナップショット**で、常緑ポインタではない。4.6 世代から、日付なし ID 形式もまだ「固定スナップショット」を意味する。将来の `claude-opus-5-1` は新しい ID で、`claude-opus-5` の静かなアップグレードではない。
 
 ## 試す — 1 コマンド
@@ -242,3 +242,9 @@ claude --model claude-opus-5
 - [TheNextWeb — Opus 5 ローンチ分析](https://thenextweb.com/news/anthropic-claude-opus-5-launch-frontier-bench-coding) — リリースケイデンスと Fable 5 比較
 - [BigGo Finance — Opus 5 価格分析](https://finance.biggo.com/news/f43fc4c1-53fd-4f49-9e0e-4246307a0391) — fast モード経済学とプロンプトキャッシュ変更
 - [モデル廃止 — Anthropic](https://platform.claude.com/docs/en/about-claude/model-deprecations) — Opus 4.1 引退日と広範なライフサイクルポリシー
+
+
+## 次に読む
+
+- [Claude Opus 5.5:フィールドガイド](/docs/models/opus-5-5-field-guide) — 2026 年 9 月 22 日にリリースされた後継モデル:$4/$20、キャッシュ読み取りは 5% の価格帯、そして上記に加えてさらに 4 つの破壊的変更
+- [Claude Sonnet 5:フィールドガイド](/docs/models/sonnet-5-field-guide)
