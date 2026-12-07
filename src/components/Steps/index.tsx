@@ -1,6 +1,8 @@
 import React, {
+  useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -96,6 +98,22 @@ export default function Steps({
   const [active, setActive] = useState<number>(initialActive);
 
   const baseId = useId();
+  // Step heads, indexed by step — the focus target when navigation moves on.
+  const headRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Set only by keyboard/nav-button moves; a plain click on a head already
+  // owns focus, and the first render must never steal it from the page.
+  const focusPending = useRef(false);
+
+  // Next/Previous live inside the panel they close: without this, pressing
+  // one hides the focused button and focus falls back to <body>, so keyboard
+  // and screen-reader users lose their place. Post-commit, so SSR is untouched.
+  useEffect(() => {
+    if (!focusPending.current) {
+      return;
+    }
+    focusPending.current = false;
+    headRefs.current[active]?.focus();
+  }, [active]);
   const groupLabel =
     label ?? translate({id: 'steps.label', message: 'Guided walkthrough'});
 
@@ -114,19 +132,25 @@ export default function Steps({
     setActive(Math.min(Math.max(next, 0), total - 1));
   };
 
+  /** Move, then hand focus to the newly opened step's head. */
+  const goAndFocus = (next: number) => {
+    focusPending.current = true;
+    go(next);
+  };
+
   const onKeyNav = (e: React.KeyboardEvent, idx: number) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
       e.preventDefault();
-      go(idx + 1);
+      goAndFocus(idx + 1);
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
       e.preventDefault();
-      go(idx - 1);
+      goAndFocus(idx - 1);
     } else if (e.key === 'Home') {
       e.preventDefault();
-      go(0);
+      goAndFocus(0);
     } else if (e.key === 'End') {
       e.preventDefault();
-      go(total - 1);
+      goAndFocus(total - 1);
     }
   };
 
@@ -177,6 +201,9 @@ export default function Steps({
               <button
                 type="button"
                 id={tabId}
+                ref={(el) => {
+                  headRefs.current[idx] = el;
+                }}
                 className={styles.stepHead}
                 aria-expanded={isActive}
                 aria-controls={panelId}
@@ -203,9 +230,24 @@ export default function Steps({
                   )}
                 </span>
                 <span className={styles.stepTitle}>{step.title}</span>
-                <span className={styles.chevron} aria-hidden="true">
-                  ⌄
-                </span>
+                {/* SVG, not the old "⌄" text glyph: that one sat on the
+                    baseline, so it rode low and its weight and size changed
+                    with whichever fallback font the platform picked. */}
+                <svg
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                  className={styles.chevron}
+                  aria-hidden="true">
+                  <path
+                    d="M4 6.25l4 4 4-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </button>
 
               <div
@@ -222,7 +264,7 @@ export default function Steps({
                   <button
                     type="button"
                     className={styles.navBtn}
-                    onClick={() => go(idx - 1)}
+                    onClick={() => goAndFocus(idx - 1)}
                     disabled={atStart}>
                     <span className={styles.navArrow} aria-hidden="true">
                       ←
@@ -240,7 +282,7 @@ export default function Steps({
                     <button
                       type="button"
                       className={`${styles.navBtn} ${styles.navBtnPrimary}`}
-                      onClick={() => go(idx + 1)}>
+                      onClick={() => goAndFocus(idx + 1)}>
                       {translate({id: 'steps.next', message: 'Next'})}
                       <span className={styles.navArrow} aria-hidden="true">
                         →

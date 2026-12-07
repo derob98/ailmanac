@@ -1,10 +1,48 @@
+/* Editorial shell shared with Quiz, CostCalculator, PromptBuilder…: a faint
+   brand wash falling off into the surface, one step of elevation, and the
+   brand rail on top. Steps was the last walkthrough widget still drawn as a
+   flat bordered box. */
 .wrap {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   border: 1px solid var(--ifm-color-emphasis-200);
-  background: var(--ifm-background-surface-color);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ifm-color-primary) 3%, var(--ifm-background-surface-color)),
+    var(--ifm-background-surface-color) 55%
+  );
+  box-shadow: var(--ail-elev-1);
   border-radius: 14px;
   padding: 1.25rem 1.25rem 1rem;
   margin: 1.5rem 0;
   max-width: 100%;
+}
+
+/* Brand-tint rail — the house signature, fading toward the trailing edge. */
+.wrap::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 2px;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--ifm-color-primary) 55%, transparent),
+    color-mix(in srgb, var(--ifm-color-primary) 15%, transparent) 60%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* RTL: the fade has to run away from the inline start, i.e. right→left. */
+[dir='rtl'] .wrap::before {
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--ifm-color-primary) 55%, transparent),
+    color-mix(in srgb, var(--ifm-color-primary) 15%, transparent) 60%,
+    transparent
+  );
 }
 
 /* ---- Header ---- */
@@ -131,6 +169,9 @@
   text-align: start;
   cursor: pointer;
   border-radius: 10px;
+  /* Focus now follows Next/Previous onto this head — keep it clear of the
+     sticky navbar when the browser scrolls it into view. */
+  scroll-margin-block: calc(var(--ifm-navbar-height) + 1rem) 1rem;
   transition: background-color 0.15s ease;
 }
 
@@ -233,8 +274,9 @@
 
 .chevron {
   flex: 0 0 auto;
-  font-size: 1.1rem;
-  line-height: 1;
+  display: block;
+  inline-size: 1rem;
+  block-size: 1rem;
   color: var(--ifm-color-emphasis-600);
   transition: transform 0.2s ease;
 }
@@ -327,7 +369,11 @@
 .navBtnPrimary {
   background: var(--ifm-color-primary);
   border-color: var(--ifm-color-primary);
-  color: #fff;
+  /* Surface colour, not #fff: dark mode's primary is the pale #a5b4fc, where
+     white "Next" measured 2.0:1. The surface token gives white on #4f46e5
+     (6.3:1) in light and #14161f on #a5b4fc (9.0:1) in dark — the same pair
+     the active badge already uses. */
+  color: var(--ifm-background-surface-color);
 }
 
 .navBtnPrimary:hover:not(:disabled) {
