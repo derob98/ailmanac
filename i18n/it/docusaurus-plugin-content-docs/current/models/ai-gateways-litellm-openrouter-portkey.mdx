@@ -125,12 +125,12 @@ client = openai.OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="anthropic/claude-sonnet-4.5",
+    model="anthropic/claude-sonnet-5.5",
     extra_body={
         # Ordered fallback. If the first model 429s, is down, or is
         # rejected by moderation, OpenRouter tries the next one.
         "models": [
-            "anthropic/claude-sonnet-4.5",
+            "anthropic/claude-sonnet-5.5",
             "openai/gpt-5.4",
             "google/gemini-2.5-pro",
         ],
@@ -248,4 +248,10 @@ Un errore comune è installare un gateway e considerare "multi-modello" fatto. I
 - [Vercel AI Gateway — doc ufficiale](https://vercel.com/docs/ai-gateway) — modelli, provider, BYOK, osservabilità
 - [Vercel AI Gateway — compatibilità Anthropic Messages API](https://vercel.com/docs/ai-gateway/sdks-and-apis/anthropic-messages-api) — usare l'SDK Anthropic attraverso Vercel AI Gateway
 
-Correlati su questo sito: [Claude + Modelli Locali: Pattern Ibridi](/docs/models/claude-plus-local-models) · [Portare i prompt tra modelli](/docs/models/porting-prompts-across-models) · [Traduzione cross-AI](/docs/prompting/cross-ai-translation) · [Evals](/docs/power-user/evals) · [Quanto costano gli AI tra provider](/docs/models/what-ai-costs-across-providers)
+Correlati su questo sito: [Il backdoor .pth: LiteLLM 1.107.0](/docs/security/pth-backdoor-litellm-supply-chain) — la seconda compromissione, di **ottobre 2026**, il meccanismo `.pth` alla base di entrambe, e perché il logging dei corpi delle risposte su un gateway è un archivio di credenziali · [Pattern di model routing](/docs/models/model-routing-patterns) — la guida editoriale ai *pattern* che il tuo gateway esegue · [Claude + Modelli Locali: Pattern Ibridi](/docs/models/claude-plus-local-models) · [Portare i prompt tra modelli](/docs/models/porting-prompts-across-models) · [Traduzione cross-AI](/docs/prompting/cross-ai-translation) · [Evals](/docs/power-user/evals) · [Quanto costano gli AI tra provider](/docs/models/what-ai-costs-across-providers) · [Proxy AI del mercato grigio («Poison Claude»)](/docs/security/gray-market-ai-proxies) — lo stesso meccanismo di routing, usato come arma
+
+
+## Avanti
+
+- [Agenti di codice locali (e come si abbinano a Claude)](/docs/models/local-coding-agents)
+- [Il backdoor .pth: LiteLLM 1.107.0 e il codice che gira prima del tuo import](/docs/security/pth-backdoor-litellm-supply-chain) — prima di mettere un gateway in produzione, leggi cosa è successo due volte nel 2026 e quali controlli hanno davvero tenuto

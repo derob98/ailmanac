@@ -11,16 +11,24 @@ Chaque grand laboratoire propose aujourd'hui un modèle capable de regarder un �
 
 Cette page est le guide au niveau du harnais, pas le classement. Le classement change tous les mois ; les modes de défaillance ci-dessous sont les mêmes depuis la toute première préversion.
 
+:::caution[Lecture sécurité associée]
+Quand l'écran qu'un agent pilote est un *navigateur*, l'agent se retrouve aussi au-dessus d'une frontière sur laquelle le web s'appuie depuis 30 ans : voir [Les navigateurs agentiques cassent la politique de même origine](/docs/security/agentic-browsers-same-origin) pour les résultats de l'UW sur Atlas, Comet, Gemini in Chrome et Claude for Chrome.
+:::
+
+:::tip[Motif associé]
+Pour la variante à *connexion partagée* — un agent qui pilote une vraie session Chromium héritant de vos cookies, via [ego lite](/docs/models/browser-agents-shared-login) et sa skill ego-browser —, la boucle ci-dessus se réduit à un modèle d'un JavaScript par tour et la posture de sécurité s'inverse (l'agent dispose de vos privilèges par conception).
+:::
+
 <Callout type="objectives" items={[
   "Comprendre la boucle d'agent commune aux trois fournisseurs — et les trois points où ils divergent",
-  "Corriger le bug de coordonnées qui casse silencieusement la plupart des premières tentatives (Retina, réduction d'échelle et limites de taille d'image)",
+  "Corriger le bug de coordonnées qui fait échouer la plupart des premiers essais (Retina, sous-échantillonnage et limites de taille d'image)",
   "Connaître la barrière de sécurité de chaque fournisseur, car elle fait partie du protocole et n'est pas un ajout facultatif",
   "Lire OSWorld honnêtement : ce que signifie réellement la référence humaine",
   "Choisir correctement l'effort de raisonnement — le réglage le moins cher n'est pas celui qu'on croit",
 ]} />
 
-<VerifyNote lastVerified="2026-07-14" source="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool">
-Les noms de modèles, les en-têtes beta, les limites de pixels et les scores de benchmark évoluent vite dans ce domaine, et chaque fournisseur qualifie encore sa surface computer-use de préversion ou de beta. Les *mécaniques* décrites ci-dessous sont durables ; revérifiez chaque chiffre, en-tête ou identifiant de modèle précis dans la documentation du fournisseur liée dans les Sources avant de passer en production.
+<VerifyNote lastVerified="2026-11-30" source="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool">
+Noms de modèles, en-têtes bêta, limites en pixels et scores de benchmarks évoluent vite dans ce domaine. Le `computer_toolset_20260801` d'Anthropic ne nécessite aucun en-tête bêta, alors que ses anciennes versions d'outil `computer_2025…` sont toujours en bêta. La *mécanique* ci-dessous est durable ; revérifiez tout chiffre, en-tête ou identifiant de modèle dans la documentation fournisseur liée dans les Sources avant de livrer.
 </VerifyNote>
 
 ## La boucle commune à tous
@@ -43,13 +51,13 @@ La divergence n'est pas « lequel est le plus intelligent ». C'est le *contrat*
 
 | | Anthropic (Claude) | OpenAI (GPT) | Google (Gemini) |
 |---|---|---|---|
-| **Espace d'actions** | Primitives brutes du bureau : `screenshot`, `left_click`, `type`, `key`, `scroll`, `drag`, `hold_key`, `wait`, plus `zoom` sur la version la plus récente de l'outil | Actions d'interface structurées : `click`, `double_click`, `scroll`, `type`, `keypress`, `drag`, `move`, `wait`, `screenshot` | Actions sémantiques : pas seulement `click`/`type` mais `navigate`, `go_back`, `go_forward`, `open_app`, `long_press` — les concepts du navigateur et du mobile sont de première classe |
-| **Coordonnées** | Vous envoyez les dimensions en pixels ; le modèle renvoie des coordonnées en pixels bruts dans *cet* espace | Même contrat de pixels, avec des tailles de bureau recommandées | Idem, avec un champ `intent` expliquant le raisonnement derrière chaque action |
-| **Plomberie de la boucle** | Blocs de résultat d'outil portant une image | `computer_call` → `computer_call_output` associés par `call_id` ; `previous_response_id` porte l'historique pour que vous n'ayez pas à le renvoyer | Appel de fonction → `function_result` avec une nouvelle capture d'écran |
-| **Barrière de sécurité** | Des classificateurs d'injection s'exécutent automatiquement sur les captures d'écran | `pending_safety_checks` que vous devez explicitement acquitter | `safety_decision` avec des catégories de politique |
-| **Terrain de prédilection** | Contrôle général du bureau / au niveau de l'OS | Bureau et navigateur, plus un chemin d'exécution de code | Navigateur d'abord ; fort sur mobile ; explicitement *non* optimisé pour le contrôle d'un OS de bureau |
+| **Espace d'actions** | 17 primitives de bureau, chacune étant un outil membre distinct de `computer_toolset_20260801` : `screenshot`, `zoom`, `left_click`, `left_click_drag`, `type`, `key`, `scroll`, `hold_key`, `wait`… | Actions d'interface structurées : `click`, `double_click`, `scroll`, `type`, `keypress`, `drag`, `move`, `wait`, `screenshot` | Un jeu par environnement : le navigateur ajoute `navigate`, `go_back`, `go_forward` ; le mobile ajoute `open_app`, `list_apps`, `long_press` ; le bureau, ce sont des commandes souris et clavier au niveau du système |
+| **Coordonnées** | Pixels de la capture que vous avez renvoyée. Le toolset n'accepte aucune dimension d'affichage | Pixels ; si vous réduisez la capture, c'est à vous de reprojeter les coordonnées | **Normalisées sur une grille 1000×1000** (0–999 sur chaque axe), quelle que soit la taille de l'écran. Chaque action porte aussi un champ `intent` |
+| **Plomberie de la boucle** | Souvent plusieurs blocs `tool_use` par tour ; exécutez-les dans l'ordre, répondez à **chacun**, renvoyez `toolset_name` | `computer_call` avec un tableau `actions` ordonné → `computer_call_output` indexé par `call_id` ; `previous_response_id` porte l'historique, inutile de le renvoyer | Appel de fonction → `function_result` avec une capture fraîche |
+| **Garde-fou** | Des classifieurs d'injection analysent automatiquement ce que renvoie l'outil | Des `pending_safety_checks` que vous devez acquitter explicitement | Une `safety_decision` avec des catégories de politique |
+| **Point fort** | Contrôle général du bureau / au niveau du système | Bureau et navigateur, plus une voie par exécution de code | Navigateur, mobile Android et bureau, choisis à chaque requête |
 
-Cette dernière ligne Anthropic/Google est celle qui décide de l'architecture. L'espace d'actions de Google est **sémantique** — `go_back` est un concept que le modèle peut nommer. Celui d'Anthropic est **mécanique** — revenir en arrière signifie que le modèle doit trouver et cliquer le bouton retour, ou presser la bonne combinaison de touches. Les actions sémantiques sont plus fiables dans un navigateur et inutiles en dehors. Les primitives mécaniques fonctionnent partout et échouent plus souvent.
+C'est la ligne de l'espace d'actions qui décide de l'architecture. Les jeux navigateur et mobile de Google sont **sémantiques** : `go_back` est un concept que le modèle peut nommer. Le computer use d'Anthropic est **mécanique** : revenir en arrière signifie que le modèle doit trouver le bouton retour et cliquer dessus, ou taper la bonne combinaison de touches. Les actions sémantiques n'existent que là où l'environnement les définit ; les primitives mécaniques fonctionnent partout. (Pour un travail qui reste à l'intérieur de pages web, Anthropic renvoie désormais vers un [outil browser use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-tool) distinct, dont les membres agissent sur la page elle-même.)
 
 Donc : porter un agent computer-use d'un fournisseur à un autre n'est **pas** un simple changement de modèle. C'est réécrire l'exécuteur d'actions du harnais. Budgétisez en conséquence. (Même leçon que dans [Comparatif des CLI d'agents de codage](/docs/models/coding-agent-clis-compared) : c'est au harnais, pas au modèle, que vous êtes réellement marié.)
 
@@ -67,25 +75,33 @@ Les écrans Retina de macOS capturent des captures d'écran avec un ratio de pix
 
 Correctif : réduire l'échelle par 2 avant l'envoi, **ou** diviser par deux les coordonnées renvoyées par le modèle. Pas les deux.
 
-### 2. L'API réduit silencieusement l'échelle des images trop grandes
+### 2. Images trop grandes : rejetées par le nouveau toolset, réduites en silence ailleurs
 
-Les modèles ont des limites de taille d'image — et elles diffèrent *entre modèles d'un même laboratoire*. Claude Sonnet 5, Opus 4.8 et Opus 4.7 acceptent jusqu'à **2576 pixels** sur le côté long ; les modèles Claude antérieurs acceptent **1568 pixels** et environ 1,15 mégapixel au total.
+Les modèles ont des limites de taille d'image — et elles diffèrent *même entre modèles d'un même laboratoire*. Claude Opus 4.7 et les modèles ultérieurs, y compris tous ceux qui prennent en charge `computer_toolset_20260801`, acceptent jusqu'à **2 576 pixels** sur le grand côté *et* **4 784 tokens visuels** au total (`⌈width / 28⌉ × ⌈height / 28⌉`, soit environ 3,75 mégapixels). Les modèles Claude antérieurs acceptent **1 568 pixels** et environ 1,15 mégapixel. Vérifiez les deux limites : une capture peut passer le test du grand côté et dépasser quand même le total de tokens.
 
-Voici le piège : si vous envoyez quelque chose de plus grand, l'API **en réduit l'échelle pour vous** au lieu de renvoyer une erreur. Le modèle renvoie alors des coordonnées dans l'espace de l'image que *lui* a vue — et vous n'avez jamais connu le facteur d'échelle, puisque le redimensionnement a eu lieu côté serveur. Seules les images vraiment énormes (au-delà d'environ 8 000 px de côté) sont rejetées d'emblée avec une erreur de validation.
+Ce qui se passe au-delà de la limite dépend désormais de l'outil :
 
-Ainsi, c'est le comportement « serviable » qui est le bug. **Redimensionnez toujours côté client**, définissez `display_width_px`/`display_height_px` aux dimensions que vous avez réellement envoyées, et remettez vous-même à l'échelle les coordonnées renvoyées.
+- **`computer_toolset_20260801` échoue bruyamment.** L'API ne réduit pas à votre place ; une capture ou une image de zoom trop grande est rejetée avec une erreur de validation.
+- **Ailleurs, le piège est silencieux.** Les entrées image ordinaires sont **réduites pour vous**, ce sur quoi s'appuyaient les anciennes intégrations de l'outil computer. Le modèle renvoie alors des coordonnées dans l'espace de l'image qu'*il* a vue, et vous n'apprenez jamais le facteur d'échelle. OpenAI documente le même danger : même `detail: "original"` peut redimensionner des images qui dépassent les limites du modèle.
+
+Dans les deux cas, le correctif est identique : **redimensionnez toujours côté client**, mémorisez le facteur et remettez vous-même à l'échelle les coordonnées renvoyées. Seules les anciennes versions de l'outil Claude veulent en plus `display_width_px`/`display_height_px` réglés sur les dimensions réellement envoyées — le toolset **rejette** ces champs.
 
 ### 3. Réglages de détail et rapport d'aspect
 
-Avec l'outil d'OpenAI, les captures d'écran doivent utiliser `detail: "original"` — `"high"` comme `"low"` dégradent la précision des clics pour cette tâche précisément. Et si vous redimensionnez sans préserver le rapport d'aspect, les clics atterrissent dans la bonne *zone* et ratent la *cible*.
+Avec l'outil d'OpenAI, préférez `detail: "original"` pour les captures : selon OpenAI, cela préserve la résolution et améliore la précision des clics, au prix de davantage de tokens d'entrée. Avec Gemini, pensez à convertir : `x / 1000 * screen_width`. Et si vous redimensionnez sans conserver le rapport d'aspect, les clics tombent dans la bonne *zone* et manquent la *cible*.
 
 <PromptCard title="Mise à l'échelle des coordonnées — la forme du correctif">
 {`# Before sending: shrink to fit the model's image limit, remember the factor.
-LONG_EDGE_LIMIT = 2576   # check YOUR model's limit; older Claude models: 1568
+# Claude Opus 4.7 and later. Older Claude models: 1568 px and ~1.15 MP.
+import math
+LONG_EDGE_LIMIT, MAX_VISUAL_TOKENS = 2576, 4784
 
 scale = min(1.0, LONG_EDGE_LIMIT / max(width, height))
-sent_w, sent_h = round(width * scale), round(height * scale)
-# -> send the resized image, and declare display_width_px=sent_w, display_height_px=sent_h
+sent_w, sent_h = int(width * scale), int(height * scale)
+while math.ceil(sent_w / 28) * math.ceil(sent_h / 28) > MAX_VISUAL_TOKENS:
+    scale *= 0.99
+    sent_w, sent_h = int(width * scale), int(height * scale)
+# -> send the resized image. computer_toolset_20260801 takes no display dimensions.
 
 # After the model replies: map its coordinates back to the real screen.
 real_x, real_y = model_x / scale, model_y / scale
@@ -96,28 +112,41 @@ real_x, real_y = model_x / scale, model_y / scale
 
 | Symptôme | Presque certainement |
 |---|---|
-| Clics systématiquement décalés dans une direction | Vos `display_width_px`/`display_height_px` déclarés ne correspondent pas à l'image réellement envoyée |
+| Clics décalés systématiquement dans une direction | Des coordonnées de l'espace pixel de la capture sont appliquées sans mise à l'échelle à un affichage d'une autre taille |
 | Les clics atterrissent dans la bonne zone mais ratent les petites cibles | Détail perdu à la réduction d'échelle, ou rapport d'aspect déformé au redimensionnement |
 | Précision mauvaise partout | Résolution trop *basse* — essayez 1280x720 comme plancher |
-| Le modèle lit mal les petits textes (titres d'onglet, noms de fichiers, numéros de ligne) | Il a besoin de zoomer, et vous ne l'avez pas activé |
+| Le modèle lit mal le petit texte (titres d'onglets, noms de fichiers, numéros de ligne) | Il a besoin de zoomer, et vous avez désactivé ou pas implémenté `zoom` |
 
-**Recommandations de résolution, données par les fournisseurs eux-mêmes :** Anthropic suggère 1024x768 ou 1280x720 pour un bureau généraliste, 1280x800 ou 1366x768 pour les applications web, et déconseille explicitement de dépasser 1920x1080. OpenAI recommande 1440x900 ou 1600x900. Plus grand n'est *pas* mieux — vous payez des tokens pour des pixels, puis vous jetez le détail à la réduction d'échelle.
+**Conseils de résolution, par les éditeurs eux-mêmes :** Anthropic suggère 1024x768 ou 1280x720 pour le bureau en général, 1280x800 ou 1366x768 pour les applications web, et dit explicitement d'éviter de dépasser 1920x1080. Les exemples actuels d'OpenAI utilisent un viewport de 1440x900. Plus grand n'est *pas* mieux : vous payez des tokens pour des pixels, puis vous jetez le détail à la réduction.
 
 ### La soupape de secours du zoom
 
-La toute dernière version de l'outil computer de Claude (`computer_20251124`) ajoute une action `zoom`, désactivée par défaut — il faut définir `enable_zoom: true`. Une fois activée, Claude zoome sur une région lorsqu'il doit lire du petit texte illisible à la résolution de base de la capture : noms de fichiers de la barre latérale, titres d'onglet, texte de la barre d'état, numéros de ligne, libellés de boutons.
+Dans `computer_toolset_20260801`, `zoom` est l'un des 17 membres et il est **activé par défaut** : implémentez-le, ou retirez-le avec `"configs": {"zoom": {"enabled": false}}`. (Dans l'ancien `computer_20251124`, il restait désactivé tant que vous ne mettiez pas `enable_zoom: true`.) Activé, il permet à Claude de zoomer sur une zone quand il doit lire un petit texte illisible à la résolution de base de la capture : noms de fichiers de la barre latérale, titres d'onglets, texte de la barre d'état, numéros de ligne, libellés de boutons.
 
 Note opérationnelle non évidente : si Claude *ne zoome pas* alors que vous vous y attendez, le correctif consiste généralement à poser la question sur **une région ou un élément précis** plutôt que sur l'écran dans son ensemble.
+
+### Quitter `computer_20251124`
+
+Claude Fable 5.2, Mythos 5.2, Opus 5.5, Sonnet 5.5 et Haiku 5.5 reçoivent le computer use via `{"type": "computer_toolset_20260801"}` et renvoient une **400** pour les versions d'outil qu'ils n'acceptent pas, comme `computer_20251124` sur la Claude API. (Sur Amazon Bedrock, ces modèles l'acceptent encore.) Dans l'autre sens, Opus 4.7, Opus 4.6 et Sonnet 4.6 prennent en charge *uniquement* `computer_20251124`, derrière l'en-tête bêta `computer-use-2025-11-24`. Changer la chaîne de type ne suffit pas :
+
+<Steps items={[
+  {title: "Retirer les anciens champs", body: "Supprimez l'en-tête bêta, et effacez name, display_width_px, display_height_px, display_number et enable_zoom de l'entrée tools. Le toolset rejette chacun de ces champs."},
+  {title: "Aiguiller sur name plus toolset_name", body: "Il n'y a plus de input.action. L'action est le name du bloc tool_use, et le bloc porte toolset_name: computer. Renvoyez ce toolset_name sur chaque tool_result."},
+  {title: "Gérer les lots", body: "Claude renvoie souvent plusieurs actions en un tour. Exécutez-les dans l'ordre et arrêtez-vous au premier échec. Chaque bloc exige un résultat : répondez aux blocs sautés avec is_error true et exactement 'Not executed: an earlier computer action in this turn failed.' En laisser un sans réponse fait échouer la requête. Si vous ne savez pas encore exécuter des lots, activez disable_parallel_tool_use dans tool_choice."},
+  {title: "Confirmer avant chaque bloc, pas chaque tour", body: "Un lot peut accomplir une action en plusieurs étapes au sein d'un seul tour. Si un humain approuve les actions lourdes de conséquences, vérifiez avant l'exécution de chaque bloc."},
+  {title: "Respecter repeat sur key", body: "Le membre key accepte un repeat facultatif de 1 à 100. Un gestionnaire qui ignore les champs inconnus n'appuie qu'une fois sur la touche."},
+  {title: "Cesser d'élaguer les anciennes captures", body: "Sur Fable 5.2, Fable 5.1, Mythos 5.2, Mythos 5.1, Opus 5.5, Sonnet 5.5 et Haiku 5.5, retirer une capture antérieure invalide tous les blocs de réflexion ultérieurs de l'historique. Au-delà de 20 images par requête, une limite plus stricte par image s'applique à toutes : réduisez davantage au lieu d'élaguer."},
+]} />
 
 ## Les barrières de sécurité font partie du protocole
 
 Ne les traitez pas comme un rajout. Dans les trois API, le mécanisme de sécurité modifie la forme de votre boucle.
 
-**Anthropic** a entraîné le modèle à résister à l'injection de prompt *et* exécute automatiquement des classificateurs sur vos prompts dès que les outils computer-use sont en jeu. Quand un classificateur repère une injection probable **dans une capture d'écran**, il oriente le modèle vers une demande de confirmation à l'utilisateur avant l'action suivante. C'est excellent avec un humain présent et carrément inadapté pour un pipeline non surveillé — d'où l'existence d'une désactivation, conditionnée à une prise de contact avec le support.
+**Anthropic** a entraîné le modèle à résister à l'injection de prompt *et* exécute automatiquement des classifieurs sur vos prompts dès que les outils computer use sont en jeu. Quand un classifieur repère une injection probable **dans ce que renvoie l'outil, par exemple une capture d'écran**, il oriente le modèle pour qu'il vérifie que l'instruction vient réellement de l'utilisateur avant d'agir. C'est excellent avec un humain présent et mal adapté à un pipeline sans surveillance — d'où l'existence d'une option de retrait, accessible en contactant le support.
 
 **OpenAI** expose des `pending_safety_checks` que votre code doit explicitement acquitter (`acknowledged_safety_checks`) avant que la boucle ne se poursuive. La barrière est entre vos mains, et la contourner est une décision que vous prenez dans le code.
 
-**Google** renvoie une `safety_decision` — autorisée, `require_confirmation`, ou bloquée — pilotée par des catégories de politique dont `FINANCIAL_TRANSACTIONS`, `COMMUNICATION_TOOL`, `ACCOUNT_CREATION`, `SENSITIVE_DATA_MODIFICATION` et `LEGAL_TERMS_AND_AGREEMENTS`. Le filtrage des injections de prompt dans les captures d'écran est disponible en option à activer.
+**Google** renvoie une `safety_decision` — autorisé, `require_confirmation` ou bloqué — fondée sur des catégories de politique dont `FINANCIAL_TRANSACTIONS`, `COMMUNICATION_TOOL`, `ACCOUNT_CREATION`, `SENSITIVE_DATA_MODIFICATION` et `LEGAL_TERMS_AND_AGREEMENTS`. Vous pouvez outrepasser certaines catégories, mais Google prévient que le modèle peut quand même demander : traitez donc toujours la décision. Le filtrage des captures contre l'injection de prompt est disponible en option.
 
 La menace est réelle et précise : **une capture d'écran est une entrée non fiable.** Du texte affiché sur une page web, dans une image, dans un PDF ouvert par l'agent — tout cela atteint le modèle par le même canal que vos instructions. La documentation d'Anthropic note elle-même que Claude suivra, dans certaines circonstances, des instructions trouvées dans le contenu même lorsqu'elles entrent en conflit avec les vôtres. Les mesures d'atténuation de chaque fournisseur convergent vers les trois mêmes règles : isolez l'environnement, gardez un humain sur les actions à fort impact, et considérez tout ce qui est à l'écran comme hostile.
 
@@ -138,23 +167,23 @@ Traitez OSWorld comme la preuve que la *capacité* existe, et votre propre jeu d
 
 ## Le résultat sur l'effort de raisonnement auquel personne ne s'attend
 
-Pour le computer use de Claude en particulier, le benchmarking interne d'Anthropic donne des recommandations qui inversent l'intuition habituelle :
+Les mesures internes d'Anthropic donnent une recommandation qui renverse l'intuition habituelle. Elle n'est publiée que pour les modèles qui utilisent l'ancien outil `computer_20251124` : traitez-la donc comme une hypothèse à tester sur les plus récents (dont plusieurs ne permettent de toute façon pas de désactiver la réflexion) :
 
 - **Opus 4.7 :** effort `high` par défaut ; descendez à `low` pour les charges à fort débit ou sensibles au coût.
 - **Sonnet 4.6 et Opus 4.6 :** `medium` offre le meilleur rapport précision/coût. **Évitez `max`** — sur les tâches d'interface, il ajoute du coût en tokens sans améliorer la précision.
 - Le contre-intuitif : sur ces modèles, **l'effort `low` consomme *moins* de tokens de sortie que la désactivation complète du raisonnement.** Un peu de réflexion évite les erreurs, et les erreurs vous coûtent des reprises — et les reprises coûtent bien plus de tokens que la réflexion.
 
-Donc « couper la réflexion pour économiser » est, pour le computer use, souvent faux. Le moins cher, c'est *un peu* de réflexion.
+Sur ces modèles, « désactiver la réflexion pour économiser » est donc souvent une erreur en computer use.
 
-Une dernière subtilité de sélection de modèle : la précision mécanique du clic n'est pas le même axe que l'intelligence. Sonnet 4.6 est mécaniquement *plus* précis au clic qu'Opus 4.6, et plus robuste quand les captures d'écran ont été fortement réduites. Opus 4.7 resserre cet écart et relève la limite de pixels, si bien qu'il nécessite moins de réduction d'échelle au départ.
+Une autre subtilité de choix de modèle, toujours parmi les modèles `computer_20251124` : la précision mécanique du clic n'est pas le même axe que l'intelligence. Sonnet 4.6 est mécaniquement *plus* précis au clic qu'Opus 4.6, et plus robuste quand les captures ont été fortement réduites. Opus 4.7 resserre cet écart et relève la limite en pixels, ce qui demande d'emblée moins de réduction.
 
 <Flashcards cards={[
   {front: "Pourquoi les clics atterrissent-ils à la moitié de la position visée sur un Mac ?", back: "Retina capture avec un ratio de pixels de l'appareil de 2 — la capture fait 2x l'espace de coordonnées logique. Réduisez l'image par 2, ou divisez par deux les coordonnées renvoyées. Pas les deux."},
-  {front: "Pourquoi la réduction d'échelle côté serveur est-elle un piège ?", back: "L'API redimensionne les captures trop grandes au lieu de renvoyer une erreur. Le modèle renvoie des coordonnées dans l'espace de l'image qu'il a vue, et vous n'avez jamais connu le facteur d'échelle. Redimensionnez toujours côté client."},
-  {front: "Limites d'image de Claude pour le computer use", back: "Sonnet 5 / Opus 4.8 / Opus 4.7 : jusqu'à 2576 px sur le côté long. Modèles antérieurs : 1568 px et ~1,15 MP. Au-delà d'environ 8000 px de côté, rejet pur et simple."},
+  {front: "Pourquoi la réduction d'image côté serveur est-elle un piège ?", back: "Le modèle renvoie des coordonnées dans l'espace de l'image qu'il a vue, et vous n'apprenez jamais le facteur d'échelle. computer_toolset_20260801 rejette désormais les captures trop grandes avec une erreur de validation. Redimensionnez toujours côté client."},
+  {front: "Limites d'image de Claude pour le computer use", back: "Opus 4.7 et ultérieurs : 2 576 px sur le grand côté et 4 784 tokens visuels. Modèles antérieurs : 1 568 px et ~1,15 MP. Avec computer_toolset_20260801, tout ce qui dépasse la limite est rejeté."},
   {front: "Référence humaine d'OSWorld", back: "~72,4 % — pas 100 %. Les tâches sont réellement difficiles, et le meilleur score d'origine était de 12,24 %."},
   {front: "L'effort de raisonnement le moins cher pour le computer use de Claude", back: "Pas « désactivé ». Sur Sonnet 4.6 / Opus 4.6, `low` consomme moins de tokens de sortie que la désactivation de la réflexion, car moins d'erreurs signifie moins de reprises. Évitez `max` sur les tâches d'interface."},
-  {front: "L'espace d'actions de Gemini face à celui d'Anthropic", back: "Gemini est sémantique et navigateur d'abord (navigate, go_back, open_app) ; Anthropic est fait de primitives mécaniques de bureau. Le sémantique est plus fiable dans un navigateur et inutile en dehors."},
+  {front: "Espace d'actions de Gemini face à celui d'Anthropic", back: "Gemini choisit un jeu par environnement, avec des actions sémantiques dans le navigateur (navigate, go_back) et sur mobile (open_app), et des coordonnées normalisées de 0 à 999. Le computer use de Claude, ce sont des primitives mécaniques de bureau en pixels de capture."},
   {front: "safety_decision / pending_safety_checks", back: "Google renvoie une safety_decision (allowed / require_confirmation / blocked) par catégorie de politique ; OpenAI renvoie des pending_safety_checks que votre code doit acquitter avant de continuer. La barrière est dans la boucle, pas autour."},
 ]} />
 
@@ -162,7 +191,7 @@ Une dernière subtilité de sélection de modèle : la précision mécanique du 
 
 <Steps items={[
   {title: "Bac à sable d'abord, toujours", body: "Un conteneur ou une VM sans rien de précieux dedans. Chaque fournisseur le dit et tous le pensent vraiment : l'agent finira par cliquer quelque chose que vous n'aviez pas prévu."},
-  {title: "Figer l'espace de coordonnées", body: "Capturez, redimensionnez côté client à la limite de votre modèle, déclarez les dimensions exactes envoyées, et conservez le facteur d'échelle. Écrivez cela une fois et n'y pensez plus jamais."},
+  {title: "Figer l'espace de coordonnées", body: "Capturez, redimensionnez côté client à la limite de votre modèle et conservez le facteur d'échelle (ou convertissez depuis la grille 0–999 de Gemini). Écrivez ça une fois et n'y pensez plus jamais."},
   {title: "Plafonner la boucle", body: "La terminaison, c'est « aucune action supplémentaire renvoyée » — ce qui ne se produit jamais si l'agent est coincé dans une fenêtre modale qu'il ne sait pas fermer. Ajoutez un budget d'étapes maximal et un détecteur de blocage (N captures d'écran identiques d'affilée)."},
   {title: "Décider explicitement de votre politique de barrière de sécurité", body: "Humain dans la boucle, ou fonctionnement non surveillé avec désactivation et rayon d'impact réduit. Ne découvrez pas cela par accident quand une demande de confirmation bloquera votre tâche cron."},
   {title: "Construire une évaluation de dix tâches avant de construire la deuxième fonctionnalité", body: "Vérifiée par l'exécution, comme le fait OSWorld : contrôlez que le monde a changé, pas que l'agent l'a dit. C'est le seul chiffre sur votre système qui ait un sens."},
@@ -176,15 +205,15 @@ Cette dernière étape est celle qui est stratégique. Le computer use est l'ada
     q: "Les clics de votre agent computer-use sont systématiquement décalés dans une direction. Quelle en est la cause la plus probable ?",
     options: [
       "Le modèle n'est pas assez intelligent pour les tâches d'interface",
-      "Les dimensions d'affichage déclarées ne correspondent pas aux dimensions de l'image réellement envoyée",
+      "Des coordonnées de l'espace pixel de la capture sont appliquées sans mise à l'échelle à un affichage d'une autre taille",
       "La résolution de l'écran est trop élevée pour l'application",
       "Vous devez activer la réflexion étendue"
     ],
     answer: 1,
-    explain: "Un décalage directionnel constant est la signature d'un désaccord d'espace de coordonnées — classiquement une capture Retina 2x, ou une image dont l'API a réduit l'échelle côté serveur alors que vos display_width_px/display_height_px déclarés décrivaient toujours l'originale. Redimensionnez côté client et déclarez exactement ce que vous avez envoyé."
+    explain: "Un décalage constant dans une direction est la signature d'un désaccord d'espaces de coordonnées — classiquement une capture Retina 2x, ou une capture que vous avez redimensionnée sans remettre à l'échelle les coordonnées renvoyées. Redimensionnez côté client et conservez le facteur."
   },
   {
-    q: "Pourquoi s'appuyer sur la réduction d'échelle automatique des captures trop grandes par l'API est-il un bug plutôt qu'une commodité ?",
+    q: "Là où une API réduit automatiquement les captures trop grandes, pourquoi s'y fier est-il un bug et non un confort ?",
     options: [
       "Cela rend la requête plus lente",
       "Cela supprime des informations de couleur dont le modèle a besoin",
@@ -192,7 +221,7 @@ Cette dernière étape est celle qui est stratégique. Le computer use est l'ada
       "Cela provoque le rejet de la requête"
     ],
     answer: 2,
-    explain: "Le redimensionnement a lieu côté serveur, votre code n'a donc aucun facteur d'échelle. Les coordonnées du modèle sont correctes — pour une image que vous n'avez jamais vue. Redimensionnez côté client pour maîtriser le facteur."
+    explain: "Le redimensionnement a lieu côté serveur, votre code n'a donc aucun facteur d'échelle. Les coordonnées du modèle sont justes — pour une image que vous n'avez jamais vue. Redimensionnez côté client pour maîtriser le facteur. (Le computer_toolset_20260801 de Claude, lui, rejette les captures trop grandes.)"
   },
   {
     q: "Pour le computer use de Claude sur Sonnet 4.6, quel réglage d'effort de raisonnement coûte typiquement le MOINS de tokens de sortie ?",
@@ -231,10 +260,16 @@ Cette dernière étape est celle qui est stratégique. Le computer use est l'ada
 
 ## Sources et lectures complémentaires
 
-- [Anthropic — Outil computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool) — en-têtes beta, jeu d'actions, limites d'image, mise à l'échelle des coordonnées, recommandations d'effort, classificateurs d'injection.
-- [OpenAI — Guide computer use](https://developers.openai.com/api/docs/guides/tools-computer-use) — la boucle `computer_call` / `computer_call_output`, les contrôles de sécurité, les résolutions recommandées.
-- [Google — Gemini computer use](https://ai.google.dev/gemini-api/docs/computer-use) — l'espace d'actions sémantique sur navigateur, mobile et bureau ; les catégories de politique de `safety_decision`.
+- [Anthropic — Computer use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool) — outils membres, actions par lots, la migration depuis `computer_20251124`, limites d'image, mise à l'échelle des coordonnées, classifieurs d'injection.
+- [OpenAI — Computer use guide](https://developers.openai.com/api/docs/guides/tools-computer-use) et [recettes d'intégration](https://developers.openai.com/api/docs/guides/tools-computer-use-integration) — la boucle `computer_call` / `computer_call_output`, les contrôles de sécurité, le niveau de détail des captures.
+- [Google — Gemini computer use](https://aistudio.google.com/docs/computer-use) — les jeux d'actions et les coordonnées normalisées pour navigateur, mobile et bureau ; les catégories de politique de `safety_decision`.
 - [OSWorld](http://osworld-v1.xlang.ai/) et [xlang-ai/OSWorld](https://github.com/xlang-ai/OSWorld) — le benchmark, sa vérification basée sur l'exécution, et la référence humaine.
-- [anthropics/anthropic-quickstarts](https://github.com/anthropics/anthropic-quickstarts) — l'implémentation de référence `computer-use-demo` (conteneur, affichage virtuel, boucle d'agent).
+- [anthropics/claude-quickstarts](https://github.com/anthropics/claude-quickstarts) — l'implémentation de référence `computer-use-demo` (conteneur, écran virtuel, boucle d'agent).
 - [openai/openai-cua-sample-app](https://github.com/openai/openai-cua-sample-app) — le harnais computer-use de référence d'OpenAI.
 - [browser-use/browser-use](https://github.com/browser-use/browser-use) — un harnais d'agent navigateur largement utilisé et agnostique du modèle, si vous voulez le cas navigateur sans construire la boucle vous-même.
+
+
+## Pour continuer
+
+- [Navigateurs à connexion partagée pour agents IA : le motif ego lite](/docs/models/browser-agents-shared-login)
+- [Des agents de bureau sans pixels](/docs/models/desktop-agents-accessibility-tree) — une tout autre architecture : lire l'arbre d'accessibilité du système au lieu de l'écran, et les bugs de coordonnées ci-dessus disparaissent. Couvre le contrat de refs, la résolution fermée par défaut et la règle de reprise « livré ou non livré » dont toutes les boucles de cette page ont aussi besoin

@@ -125,12 +125,12 @@ client = openai.OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="anthropic/claude-sonnet-4.5",
+    model="anthropic/claude-sonnet-5.5",
     extra_body={
         # Ordered fallback. If the first model 429s, is down, or is
         # rejected by moderation, OpenRouter tries the next one.
         "models": [
-            "anthropic/claude-sonnet-4.5",
+            "anthropic/claude-sonnet-5.5",
             "openai/gpt-5.4",
             "google/gemini-2.5-pro",
         ],
@@ -248,4 +248,10 @@ print(response.model, "->", response.choices[0].message.content)`}
 - [Vercel AI Gateway — 公式ドキュメント](https://vercel.com/docs/ai-gateway) — モデル、プロバイダ、BYOK、可観測性
 - [Vercel AI Gateway — Anthropic Messages API compatibility](https://vercel.com/docs/ai-gateway/sdks-and-apis/anthropic-messages-api) — Vercel AI Gateway 経由の Anthropic SDK 使用
 
-このサイトの関連: [Claude + ローカルモデル:ハイブリッドパターン](/docs/models/claude-plus-local-models) · [モデル間のプロンプト移植](/docs/models/porting-prompts-across-models) · [Cross-AI translation](/docs/prompting/cross-ai-translation) · [評価](/docs/power-user/evals) · [プロバイダ間の AI コスト](/docs/models/what-ai-costs-across-providers)
+このサイトの関連: [.pthバックドア：LiteLLM 1.107.0](/docs/security/pth-backdoor-litellm-supply-chain) — **2026年10月**の2度目の侵害、両方の背後にある`.pth`の仕組み、そしてゲートウェイでレスポンス本文をログに残すとそれが認証情報の保管庫になる理由 · [モデルルーティングのパターン](/docs/models/model-routing-patterns) — ゲートウェイが実行する*パターン*の解説ガイド · [Claude + ローカルモデル:ハイブリッドパターン](/docs/models/claude-plus-local-models) · [モデル間のプロンプト移植](/docs/models/porting-prompts-across-models) · [Cross-AI translation](/docs/prompting/cross-ai-translation) · [評価](/docs/power-user/evals) · [プロバイダ間の AI コスト](/docs/models/what-ai-costs-across-providers) · [グレーマーケットのAIプロキシ（「Poison Claude」）](/docs/security/gray-market-ai-proxies) — 同じルーティングの仕組みが武器化されたもの
+
+
+## 次へ
+
+- [ローカルのコーディングエージェント（Claudeとの組み合わせ方）](/docs/models/local-coding-agents)
+- [.pthバックドア：LiteLLM 1.107.0と、importより先に実行されるコード](/docs/security/pth-backdoor-litellm-supply-chain) — ゲートウェイを本番で動かす前に、2026年に2度起きたことと、実際に持ちこたえた対策を読んでください
