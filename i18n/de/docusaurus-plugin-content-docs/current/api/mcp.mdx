@@ -17,9 +17,13 @@ Das **Model Context Protocol (MCP)** ist der offene Standard, um KI mit externen
   "Die echten Grenzen: nur HTTPS, nur Tools, Plattformlücken und keine ZDR-Abdeckung",
 ]} />
 
-<VerifyNote lastVerified="2026-07-20" source="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector">
-Der Connector ist in Beta und der Header hat sich schon einmal geändert: aktuelle Version ist `mcp-client-2025-11-20`, `mcp-client-2025-04-04` ist **deprecated**. Feldnamen, Plattformverfügbarkeit und Beta-Status bewegen sich — bestätige gegen die offizielle Seite und [modelcontextprotocol.io](https://modelcontextprotocol.io), bevor du ausrollst.
+<VerifyNote lastVerified="2026-11-30" source="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector">
+Der Connector ist in Beta und sein Header bewegt sich weiter: `mcp-client-2025-11-20` funktioniert auf jeder Plattform, die den Connector hat, der neuere `mcp-client-2026-09-15` ergänzt auf zwei davon das Pinnen der Tool-Liste, und `mcp-client-2025-04-04` ist **deprecated**. Feldnamen, Plattformverfügbarkeit und Beta-Status bewegen sich — bestätige gegen die offizielle Seite und [modelcontextprotocol.io](https://modelcontextprotocol.io), bevor du ausrollst.
 </VerifyNote>
+
+:::info[Das Protokoll darunter hat sich gerade geändert]
+MCP selbst hat gerade seine größte Revision seit dem Start veröffentlicht — die **zustandslose [Spezifikation 2026-07-28](/docs/api/mcp-2026-07-28-stateless)** — und seine erste offizielle Erweiterung, **[MCP Apps](/docs/api/mcp-apps-interactive-uis)**, mit der ein Server eine HTML-Oberfläche in einer Sandbox ausliefern kann, die ein Client innerhalb eines Tool-Aufrufs rendert. Die Request-Form des Connectors auf dieser Seite ist unverändert; was sich bewegt, sind die *Server*, mit denen du dich verbindest.
+:::
 
 ## MCP vs. hand-definierte Tools
 
@@ -110,6 +114,32 @@ Diesen Teil bekommen die meisten Integrationen falsch hin. Ein Toolset nimmt ein
 Server können Tools ergänzen. Eine Denylist gewährt still jedes Tool, das nach ihrem Schreiben ausgeliefert wurde; eine Allowlist *ignoriert* sie still. Für alles, was Kundendaten oder Geld berührt, allowliste. Beachte auch: Ein Tool in `configs` zu nennen, das es auf dem Server nicht gibt, loggt eine Backend-Warnung, wirft aber **keinen** Fehler — ein Tippfehler in einer Allowlist deaktiviert also still das Tool, das du eigentlich freischalten wolltest. Verifiziere gegen die Live-Toolliste des Servers.
 :::
 
+### Die Tool-Liste pinnen
+
+Eine Allowlist kontrolliert *Namen*. Sie hindert einen Server nicht daran, Beschreibung oder Schema eines Tools umzuschreiben, das du bereits erlaubt hast. Dafür sendest du auf der Claude API oder auf Claude Models on Google Cloud (Anthropic managed) den Beta-Header `mcp-client-2026-09-15` **anstelle von** `mcp-client-2025-11-20` (er enthält alles, was der ältere kann).
+
+Damit beginnt die Antwort, wenn die API einen Server nach seinen Tools fragt, mit einem `mcp_tool_listing`-Block, der festhält, was zurückkam. Schicke die Assistant-Nachricht unverändert zurück, sende den Header weiter, und spätere Requests verwenden die festgehaltene Liste wieder. Um sie selbst zu pinnen, kopiere die `tools` des Blocks in das Toolset:
+
+```json
+{
+  "type": "mcp_toolset",
+  "mcp_server_name": "example-mcp",
+  "tools": [
+    {
+      "name": "echo",
+      "description": "Returns the text it receives.",
+      "input_schema": { "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] }
+    }
+  ]
+}
+```
+
+Dann fragt die API den Server überhaupt nicht mehr nach seinen Tools; Claude bekommt genau diese Einträge, mit `default_config` und `configs` obendrauf angewendet.
+
+:::caution[Dein Textblock verschiebt sich]
+Mit diesem Header kann `content[0]` ein `mcp_tool_listing`-Block sein. Code, der den ersten Block als Antwort liest, muss ihn überspringen.
+:::
+
 ## Halte die Schemata aus deinem Kontext raus
 
 Die Beschreibung jedes aktivierten Tools wird mit dem Request geschickt, ein fetter Katalog belastet also jeden Turn. Die Antwort des Connectors ist `defer_loading: true`: Die Beschreibung bleibt aus dem initialen Kontext und Claude zieht sie bei Bedarf via Tool Search Tool nach.
@@ -129,7 +159,7 @@ Lies das so: *alles deferren außer dem einen Tool, mit dem diese Aufgabe starte
 
 ## Was zurückkommt
 
-Zwei Content-Block-Typen, die du behandeln musst:
+Zwei Content-Block-Typen, die du behandeln musst (plus `mcp_tool_listing` beim Header `mcp-client-2026-09-15`, [siehe oben](#die-tool-liste-pinnen)):
 
 ```json
 { "type": "mcp_tool_use", "id": "mcptoolu_...", "name": "echo",
@@ -146,7 +176,7 @@ Beachte `server_name` am Use-Block: Mit mehreren angebundenen Servern ist das de
 <Callout type="warning" items={[
   "Nur Tools. Von der MCP-Spec unterstützt der Connector derzeit Tool-Calls — nicht Prompts oder Resources. Brauchst du die? Betreibe einen eigenen Client und nutze die SDK-MCP-Helper.",
   "Nur remote HTTPS. Der Server muss öffentlich über HTTP erreichbar sein (Streamable HTTP oder SSE Transports). Ein lokaler stdio-Server kann so nicht angebunden werden — das ist, was Claude Code und die Desktop-Apps tun.",
-  "Plattformlücken. Verfügbar auf der Claude API, Claude Platform on AWS und Microsoft Foundry (Hosted-on-Anthropic-Deployments). Derzeit nicht auf Amazon Bedrock oder Google Cloud.",
+  "Plattformlücken. Der Connector der Messages API ist in Beta auf der Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed) und Microsoft Foundry. Amazon Bedrock und das von Google verwaltete Claude auf Google Cloud stehen nicht auf der Liste. Der neuere Header mcp-client-2026-09-15 wird nur auf der Claude API und Google Cloud (Anthropic managed) akzeptiert.",
   "Kein Zero-Data-Retention. Mit MCP-Servern ausgetauschte Daten — Tool-Definitionen und Ausführungsergebnisse — fallen unter die Standard-Retention, nicht unter ZDR.",
   "Du besitzt das OAuth. Die API nimmt ein authorization_token; es zu beschaffen und vor Ablauf zu refreshen ist deine Aufgabe.",
 ]} />
@@ -175,7 +205,7 @@ Binde nur Server an, denen du vertraust, halte sie mit einer Allowlist auf Least
 ]} />
 
 <Quiz title="Prüfe dich selbst" questions={[
-  {q: "Du willst, dass Claude nur search_events und create_event von einem Kalender-Server nutzt. Wie sieht das korrekte Toolset aus?", options: ["Sie in einem allowed_tools-Array in der Server-Definition auflisten", "default_config.enabled auf false setzen und die beiden dann in configs aktivieren", "defer_loading true bei jedem anderen Tool setzen"], answer: 1, explain: "allowed_tools gehört zum deprecated Header mcp-client-2025-04-04. In der aktuellen Version allowlistest du, indem du in default_config per Default deaktivierst und spezifische Tools in configs aktivierst. defer_loading beeinflusst Kontextkosten, nicht Berechtigungen."},
+  {q: "Du willst, dass Claude nur search_events und create_event von einem Kalender-Server nutzt. Wie sieht das korrekte Toolset aus?", options: ["Sie in einem allowed_tools-Array in der Server-Definition auflisten", "default_config.enabled auf false setzen und die beiden dann in configs aktivieren", "defer_loading true bei jedem anderen Tool setzen"], answer: 1, explain: "allowed_tools gehört zum deprecated Header mcp-client-2025-04-04. In den aktuellen Versionen allowlistest du, indem du in default_config per Default deaktivierst und spezifische Tools in configs aktivierst. defer_loading beeinflusst Kontextkosten, nicht Berechtigungen."},
   {q: "Ein MCP-Tool-Call scheitert. Wo taucht das auf?", options: ["Als HTTP-Fehler am Messages-Request", "Als mcp_tool_result-Content-Block mit is_error auf true", "Die Response lässt den Tool-Call still weg"], answer: 1, explain: "Fehlschläge kommen innerhalb der Response als Result-Block mit is_error true zurück. Code, der Erfolg annimmt, rendert einen gescheiterten Call fröhlich als Fakt."},
   {q: "Du brauchst, dass Claude MCP-Resources von einem lokalen stdio-Server liest. Kann der Connector das?", options: ["Ja — setze type auf stdio in mcp_servers", "Nein — der Connector ist remote-HTTPS und nur Tool-Calls; betreibe einen eigenen Client mit den SDK-MCP-Helpern", "Ja, aber nur auf Bedrock"], answer: 1, explain: "Der Connector unterstützt Tool-Calls gegen öffentlich erreichbare HTTPS-Server. Lokale stdio-Server, MCP-Prompts und MCP-Resources brauchen einen eigenen Client, für den die SDKs Helper bereitstellen."},
   {q: "Dein Tool-Katalog spannt vier Server und dominiert jeden Turn das Kontextfenster. Günstigster erster Zug?", options: ["Auf ein Modell mit größerem Kontext wechseln", "default_config.defer_loading true setzen und nur die Tools un-defern, mit denen eine Aufgabe startet", "Die Arbeit auf vier separate Requests splitten"], answer: 1, explain: "Deferred Loading hält Beschreibungen aus dem Kontext, bis Claude sie sucht. Es senkt die Per-Turn-Schema-Steuer ohne Fähigkeitsverlust — und verbessert eher die Tool-Auswahl, weil weniger Tools den Kontext füllen."},
@@ -187,7 +217,7 @@ Binde nur Server an, denen du vertraust, halte sie mit einer Allowlist auf Least
   "Allowlist (default_config.enabled false plus explizite configs) schlägt Denylist: Später zum Server hinzugefügte Tools werden ignoriert, nicht gewährt.",
   "defer_loading und cache_control sind deine Hebel, wenn Tool-Schemata das Kontextfenster zu fressen beginnen.",
   "mcp_tool_use- und mcp_tool_result-Blöcke behandeln — inklusive is_error, das ein Feld ist, keine Exception.",
-  "Prüfe den Beta-Header vor dem Ausliefern: mcp-client-2025-11-20 ist aktuell, mcp-client-2025-04-04 ist deprecated.",
+  "Prüfe den Beta-Header vor dem Ausliefern: mcp-client-2025-11-20 funktioniert überall, wo es den Connector gibt, mcp-client-2026-09-15 ergänzt auf zwei Plattformen das Pinnen der Tool-Liste, mcp-client-2025-04-04 ist deprecated.",
 ]} />
 
 ## Quellen & weiterführend

@@ -17,9 +17,13 @@ keywords: [MCP, Model Context Protocol, MCP connector, mcp_servers, mcp_toolset,
   "現実の制限:HTTPS限定、ツール限定、プラットフォームのギャップ、ZDR非対応",
 ]} />
 
-<VerifyNote lastVerified="2026-07-20" source="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector">
-コネクタはベータであり、ヘッダはすでに一度変わっています:現在のバージョンは`mcp-client-2025-11-20`、`mcp-client-2025-04-04`は**非推奨**です。フィールド名、プラットフォーム提供状況、ベータステータスは動きます — 出荷前に公式ページと[modelcontextprotocol.io](https://modelcontextprotocol.io)で確認してください。
+<VerifyNote lastVerified="2026-11-30" source="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector">
+コネクタはベータで、ヘッダは変わり続けています:`mcp-client-2025-11-20`はコネクタがあるすべてのプラットフォームで動作し、新しい`mcp-client-2026-09-15`はそのうち2つでツールリストの固定(ピン留め)を追加し、`mcp-client-2025-04-04`は**非推奨**です。フィールド名、プラットフォーム提供状況、ベータステータスは動きます — 出荷前に公式ページと[modelcontextprotocol.io](https://modelcontextprotocol.io)で確認してください。
 </VerifyNote>
+
+:::info[土台のプロトコルが変わったばかり]
+MCP自体が公開以来最大の改訂を出したばかりです — **ステートレスな[2026-07-28仕様](/docs/api/mcp-2026-07-28-stateless)** — そして初の公式拡張 **[MCP Apps](/docs/api/mcp-apps-interactive-uis)** も登場しました。これは、クライアントがツール呼び出しの中にレンダリングできる、サンドボックス化されたHTML UIをサーバーが配布できるようにするものです。このページのコネクタのリクエストの形は変わっていません。変わるのは、接続先の*サーバー*側です。
+:::
 
 ## MCP対自作ツール
 
@@ -110,6 +114,32 @@ APIは厳格なペア規則を強制します:`mcp_servers`のすべてのサー
 サーバーはツールを追加できます。拒否リストは、あなたが書いた後に出荷されたすべてのツールを黙って許可します;許可リストはそれらを黙って*無視*します。顧客データや金銭に触れるものは、許可リストにしてください。また、サーバー上に存在しないツールを`configs`で指名するとバックエンド警告がログされますが、エラーには**なりません** — なので許可リストのタイポは、有効にしたかったツールを黙って無効化します。サーバーのライブなツールリストで検証してください。
 :::
 
+### ツールリストを固定する
+
+許可リストが制御するのは*名前*です。すでに許可したツールの説明やスキーマをサーバーが書き換えることは防げません。それを防ぐには、Claude APIまたはGoogle Cloud上のClaude Models(Anthropic managed)で、`mcp-client-2025-11-20`の**代わりに**`mcp-client-2026-09-15`ベータヘッダを送ります(古い方の内容をすべて含みます)。
+
+このヘッダを使うと、APIがサーバーにツールを問い合わせたとき、レスポンスは返ってきた内容を記録した`mcp_tool_listing`ブロックで始まります。アシスタントメッセージを変更せずに送り返し、ヘッダを送り続ければ、以降のリクエストはその記録されたリストを再利用します。自分で固定するには、ブロックの`tools`をtoolsetにコピーします:
+
+```json
+{
+  "type": "mcp_toolset",
+  "mcp_server_name": "example-mcp",
+  "tools": [
+    {
+      "name": "echo",
+      "description": "Returns the text it receives.",
+      "input_schema": { "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] }
+    }
+  ]
+}
+```
+
+するとAPIはサーバーにツールをまったく問い合わせません。Claudeはまさにそのエントリだけを受け取り、その上に`default_config`と`configs`が適用されます。
+
+:::caution[テキストブロックの位置がずれる]
+このヘッダでは、`content[0]`が`mcp_tool_listing`ブロックになることがあります。最初のブロックを回答として読むコードは、これを読み飛ばさなければなりません。
+:::
+
 ## スキーマをコンテキストから外す
 
 有効なすべてのツールの説明はリクエストと共に送られるので、大きなカタログはすべてのターンに課税します。コネクタの答えは`defer_loading: true`:説明は初期コンテキストから外され、Tool Search Toolを通じてClaudeが必要に応じて引き込みます。
@@ -129,7 +159,7 @@ APIは厳格なペア規則を強制します:`mcp_servers`のすべてのサー
 
 ## 返ってくるもの
 
-処理しなければならない2つのコンテンツブロック型:
+処理しなければならない2つのコンテンツブロック型(さらに`mcp-client-2026-09-15`ヘッダでは`mcp_tool_listing`、[上記](#ツールリストを固定する)を参照):
 
 ```json
 { "type": "mcp_tool_use", "id": "mcptoolu_...", "name": "echo",
@@ -146,7 +176,7 @@ useブロックの`server_name`に注目:複数のサーバーが接続されて
 <Callout type="warning" items={[
   "ツールのみ。MCP仕様のうち、コネクタは現在ツール呼び出しをサポート — プロンプトやリソースはサポートしません。それらが必要?自分のクライアントを走らせ、代わりにSDK MCPヘルパーを使ってください。",
   "リモートHTTPSのみ。サーバーはHTTP(Streamable HTTPまたはSSEトランスポート)で公にリーチ可能でなければなりません。ローカルstdioサーバーはこの方法では接続できません — それはClaude Codeとデスクトップアプリがすることです。",
-  "プラットフォームのギャップ。Claude API、AWS上のClaude Platform、Microsoft Foundry(Hosted-on-Anthropicデプロイメント)で利用可能。現在Amazon BedrockまたはGoogle Cloudではありません。",
+  "プラットフォームのギャップ。Messages APIのコネクタは、Claude API、AWS上のClaude Platform、Google Cloud上のClaude Models(Anthropic managed)、Microsoft Foundryでベータ提供されています。Amazon BedrockとGoogle管理のGoogle Cloud上のClaudeは対象外です。新しいmcp-client-2026-09-15ヘッダが受け付けられるのは、Claude APIとGoogle Cloud(Anthropic managed)のみです。",
   "ゼロデータ保持なし。MCPサーバーと交換されるデータ — ツール定義と実行結果 — は標準保持に該当し、ZDRではありません。",
   "OAuthはあなたが所有する。APIはauthorization_tokenを取ります;取得と期限前のリフレッシュはあなたの仕事です。",
 ]} />
@@ -175,7 +205,7 @@ useブロックの`server_name`に注目:複数のサーバーが接続されて
 ]} />
 
 <Quiz title="理解度チェック" questions={[
-  {q: "Claudeにカレンダーサーバーからsearch_eventsとcreate_eventだけを使わせたい。正しいtoolsetの形は?", options: ["サーバー定義のallowed_tools配列に列挙する", "default_config.enabledをfalseに設定し、その2つをconfigsで有効化", "他のすべてのツールにdefer_loading trueを設定"], answer: 1, explain: "allowed_toolsは非推奨のmcp-client-2025-04-04ヘッダのもの。現在のバージョンでは、default_configでデフォルト無効化し、特定のツールをconfigsで有効化することで許可リストにします。defer_loadingはコンテキストコストに影響し、権限ではありません。"},
+  {q: "Claudeにカレンダーサーバーからsearch_eventsとcreate_eventだけを使わせたい。正しいtoolsetの形は?", options: ["サーバー定義のallowed_tools配列に列挙する", "default_config.enabledをfalseに設定し、その2つをconfigsで有効化", "他のすべてのツールにdefer_loading trueを設定"], answer: 1, explain: "allowed_toolsは非推奨のmcp-client-2025-04-04ヘッダのもの。現在の各バージョンでは、default_configでデフォルト無効化し、特定のツールをconfigsで有効化することで許可リストにします。defer_loadingはコンテキストコストに影響し、権限ではありません。"},
   {q: "MCPツール呼び出しが失敗しました。どこに現れますか?", options: ["Messagesリクエストに対するHTTPエラーとして", "is_errorがtrueに設定されたmcp_tool_resultコンテンツブロックとして", "レスポンスがツール呼び出しを黙って省く"], answer: 1, explain: "失敗はレスポンスの中の、is_error trueの結果ブロックとして返ってきます。成功を仮定するコードは、失敗した呼び出しを事実として喜んでレンダリングします。"},
   {q: "ローカルstdioサーバーからMCPリソースをClaudeに読ませる必要があります。コネクタでできますか?", options: ["はい — mcp_serversでtypeをstdioに設定", "いいえ — コネクタはリモートHTTPSでツール呼び出しのみ;SDKのMCPヘルパーで自分のクライアントを走らせてください", "はい、しかしBedrockでのみ"], answer: 1, explain: "コネクタは公にリーチ可能なHTTPSサーバーに対するツール呼び出しをサポートします。ローカルstdioサーバー、MCPプロンプト、MCPリソースには自分のクライアントが必要で、SDKはそのためのヘルパーを提供しています。"},
   {q: "ツールカタログが4つのサーバーにまたがり、毎ターンコンテキストウィンドウを支配しています。最も安い最初の一手は?", options: ["より大きなコンテキストモデルに切り替える", "default_config.defer_loading trueを設定し、タスクが始めに使うツールだけ非遅延化する", "作業を4つの別々のリクエストに分割する"], answer: 1, explain: "遅延読み込みは、Claudeが検索するまで説明をコンテキストから外します。能力を落とさずにターンごとのスキーマ税を削減 — そしてツール選択も改善する傾向があり、より少ないツールがコンテキストを混雑させるからです。"},
@@ -187,7 +217,7 @@ useブロックの`server_name`に注目:複数のサーバーが接続されて
   "許可リスト(default_config.enabled false、加えて明示的なconfigs)は拒否リストに勝つ:後からサーバーに追加されたツールは、許可されるのではなく無視される。",
   "defer_loadingとcache_controlはツールスキーマがコンテキストウィンドウを食い始めたときのレバー。",
   "mcp_tool_useとmcp_tool_resultブロックを処理する — 例外ではなくフィールドであるis_errorを含めて。",
-  "出荷前にベータヘッダを確認:mcp-client-2025-11-20が現在、mcp-client-2025-04-04は非推奨。",
+  "出荷前にベータヘッダを確認:mcp-client-2025-11-20はコネクタがある場所ならどこでも動作し、mcp-client-2026-09-15は2つのプラットフォームでツールリストの固定を追加し、mcp-client-2025-04-04は非推奨。",
 ]} />
 
 ## 出典と参考文献
