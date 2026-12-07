@@ -13,7 +13,7 @@ description: "Connect Claude to your data via a guided MCP build."
   "Swap the toy tool for a real capability without widening your attack surface"
 ]} />
 
-<VerifyNote lastVerified="2026-07-23" source="https://modelcontextprotocol.io">
+<VerifyNote lastVerified="2026-12-07" source="https://py.sdk.modelcontextprotocol.io/v2/migration/#fastmcp-renamed-to-mcpserver">
 MCP SDK APIs and config evolve — confirm against the official MCP docs and the Claude Code MCP docs.
 </VerifyNote>
 
@@ -34,9 +34,9 @@ flowchart LR
 `server.py` (Python; a TypeScript version is in [MCP scaffolds](/docs/templates/mcp-config)):
 
 ```python
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer
 
-mcp = FastMCP("text-tools")
+mcp = MCPServer("text-tools")
 
 @mcp.tool()
 def word_count(text: str) -> int:
@@ -46,6 +46,8 @@ def word_count(text: str) -> int:
 if __name__ == "__main__":
     mcp.run()  # stdio transport
 ```
+
+This is the current (2.x) Python SDK, where the high-level server class is `MCPServer`. Older tutorials import `FastMCP` from `mcp.server.fastmcp`: that class was renamed in SDK 2.0, and on a fresh `pip install mcp` the old import fails with `ModuleNotFoundError: No module named 'mcp.server.fastmcp'`. Either switch the import as above or pin `mcp<2` to keep running v1 code ([migration guide](https://py.sdk.modelcontextprotocol.io/v2/migration/#fastmcp-renamed-to-mcpserver)).
 
 The docstring is not decoration — it's the tool description the model reads to decide whether to call it. Vague docstring, unused tool.
 

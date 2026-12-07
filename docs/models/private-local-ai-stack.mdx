@@ -74,7 +74,7 @@ curl http://localhost:11434/v1/chat/completions \\
     "messages": [{"role": "user", "content": "Reply with the single word: ready"}]
   }'`}</PromptCard>
 
-<VerifyNote lastVerified="2026-06-28" source="https://docs.ollama.com/api/openai-compatibility">
+<VerifyNote lastVerified="2026-12-07" source="https://docs.ollama.com/api/openai-compatibility">
 Ollama exposes an **OpenAI-compatible** Chat Completions API at `http://localhost:11434/v1` and supports passing a `tools` array for function calling. **Which** models support native tool calling, and the exact model names/tags, change often — browse the current list at <a href="https://ollama.com/library">ollama.com/library</a> and confirm tool support per model. The durable fact (local OpenAI-shaped endpoint with a `tools` parameter) is stable; the specific model name is perishable.
 </VerifyNote>
 
@@ -125,9 +125,9 @@ A minimal Python MCP server that exposes one safe, read-only tool:
 ```python
 # server.py — a tiny local MCP server exposing one read-only tool.
 # Run it over stdio; an MCP client (your agent, Claude Code, ...) connects to it.
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer  # Python SDK 2.x; v1 called this FastMCP
 
-mcp = FastMCP("local-tools")
+mcp = MCPServer("local-tools")
 
 @mcp.tool()
 def search_notes(query: str) -> str:
@@ -141,8 +141,8 @@ if __name__ == "__main__":
 
 The agent connects to this server, asks it to **list** its tools, converts each into the OpenAI tool schema your loop already understands, and routes the model's tool calls to the server. Same loop, real capabilities — and the server is reusable by any MCP-speaking client.
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
-MCP ships **official SDKs** (Python and TypeScript, among others) and local servers commonly run over the **stdio** transport. Exact package names, the high-level server API (e.g. `FastMCP`), and transport options evolve — confirm current usage in the SDK docs at <a href="https://modelcontextprotocol.io/docs/sdk">modelcontextprotocol.io/docs/sdk</a> before pinning code. The durable facts — open standard, client ↔ server, local stdio servers, official Python/TS SDKs — are stable.
+<VerifyNote lastVerified="2026-12-07" source="https://py.sdk.modelcontextprotocol.io/v2/migration/#fastmcp-renamed-to-mcpserver">
+MCP ships **official SDKs** (Python and TypeScript, among others) and local servers commonly run over the **stdio** transport. The high-level Python server class was renamed from `FastMCP` to `MCPServer` in SDK 2.0, so `from mcp.server.fastmcp import FastMCP` fails on a fresh `pip install mcp`; pin `mcp<2` if you must keep v1 code. Exact package names, the server API, and transport options keep evolving — confirm current usage in the SDK docs at <a href="https://modelcontextprotocol.io/docs/sdk">modelcontextprotocol.io/docs/sdk</a> before pinning code. The durable facts — open standard, client ↔ server, local stdio servers, official Python/TS SDKs — are stable.
 </VerifyNote>
 
 ### 4. The guardrail (do not skip this)
