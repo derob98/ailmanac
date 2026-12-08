@@ -74,7 +74,7 @@ curl http://localhost:11434/v1/chat/completions \\
     "messages": [{"role": "user", "content": "Reply with the single word: ready"}]
   }'`}</PromptCard>
 
-<VerifyNote lastVerified="2026-06-28" source="https://docs.ollama.com/api/openai-compatibility">
+<VerifyNote lastVerified="2026-12-07" source="https://docs.ollama.com/api/openai-compatibility">
 Ollama 在 `http://localhost:11434/v1` 暴露一个**与 OpenAI 兼容的** Chat Completions API，并支持传入一个 `tools` 数组以进行函数调用。**哪些**模型支持原生工具调用，以及确切的模型名称/标签，会经常变化——在 <a href="https://ollama.com/library">ollama.com/library</a> 浏览当前列表，并逐个模型确认工具支持情况。持久的事实（带 `tools` 参数的本地 OpenAI 风格端点）是稳定的；具体的模型名称则易朽。
 </VerifyNote>
 
@@ -125,9 +125,9 @@ def run_agent(user_goal, tool_schemas, dispatch):
 ```python
 # server.py — a tiny local MCP server exposing one read-only tool.
 # Run it over stdio; an MCP client (your agent, Claude Code, ...) connects to it.
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer  # Python SDK 2.x; v1 called this FastMCP
 
-mcp = FastMCP("local-tools")
+mcp = MCPServer("local-tools")
 
 @mcp.tool()
 def search_notes(query: str) -> str:
@@ -141,8 +141,8 @@ if __name__ == "__main__":
 
 智能体连接到这个服务器，请它**列出**自己的工具，把每个工具转换成你的循环已经理解的 OpenAI 工具 schema，并把模型的工具调用路由到该服务器。同一个循环，真实的能力——而且这个服务器可被任何会说 MCP 的客户端复用。
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
-MCP 提供**官方 SDK**（其中包括 Python 和 TypeScript），本地服务器通常通过 **stdio** 传输运行。确切的包名、高层的服务器 API（例如 `FastMCP`）以及传输选项会不断演进——在锁定代码之前，请在 <a href="https://modelcontextprotocol.io/docs/sdk">modelcontextprotocol.io/docs/sdk</a> 的 SDK 文档中确认当前用法。持久的事实——开放标准、客户端 ↔ 服务器、本地 stdio 服务器、官方 Python/TS SDK——是稳定的。
+<VerifyNote lastVerified="2026-12-07" source="https://py.sdk.modelcontextprotocol.io/v2/migration/#fastmcp-renamed-to-mcpserver">
+MCP 提供**官方 SDK**（其中包括 Python 和 TypeScript），本地服务器通常通过 **stdio** 传输运行。在 SDK 2.0 中，Python 的高层服务器类已从 `FastMCP` 更名为 `MCPServer`，因此在全新执行 `pip install mcp` 后，`from mcp.server.fastmcp import FastMCP` 会失败；如果必须保留 v1 代码，请固定 `mcp<2`。确切的包名、服务器 API 以及传输选项仍在不断演进——在锁定代码之前，请在 <a href="https://modelcontextprotocol.io/docs/sdk">modelcontextprotocol.io/docs/sdk</a> 的 SDK 文档中确认当前用法。持久的事实——开放标准、客户端 ↔ 服务器、本地 stdio 服务器、官方 Python/TS SDK——是稳定的。
 </VerifyNote>
 
 ### 4. 护栏（千万别跳过这一步）
@@ -195,7 +195,7 @@ def hard_step(prompt, allow_cloud=False):
 两条规则让这件事保持诚实：云路径是**可选启用的**（默认关闭），而且你只发送那一步所需要的内容——不是你的整个上下文。本地模型始终是主力；Claude 是你为难题 5% 而请来的专家。关于确切的当前模型 id 和定价，见下面的核验说明。
 
 <VerifyNote lastVerified="2026-09-29" source="https://platform.claude.com/docs/en/models/overview">
-Claude 的**模型 id、上下文窗口和每 token 价格**会随每次发布而变化，这里刻意不予锁定——`claude-sonnet-5-5` 只是一个占位符。在接通云路径之前，请在上面的来源处确认当前的产品阵容和定价。持久的设计（本地默认、可选启用地上升单一步骤）并不依赖于确切的 id。
+Claude 的**模型 id、上下文窗口和每 token 价格**会随每次发布而变化，这里刻意不予锁定——`claude-sonnet-5-5` 只是一个占位符，而本示例之前使用的 id（`claude-sonnet-4-5`）已计划于 2026 年 11 月 30 日在 Claude API 上停用。在接通云路径之前，请在上面的来源处确认当前的产品阵容和定价。持久的设计（本地默认、可选启用地上升单一步骤）并不依赖于确切的 id。
 </VerifyNote>
 
 <Callout type="warning" items={["本地智能体仍然会在你的机器上采取真实操作——给工具做沙箱、对破坏性步骤要求审批、给循环/预算设上限，并把工具结果当作不可信内容对待（提示注入）。"]} />
@@ -237,3 +237,7 @@ Claude 的**模型 id、上下文窗口和每 token 价格**会随每次发布�
 - [MCP Python SDK（GitHub）](https://github.com/modelcontextprotocol/python-sdk)
 - [MCP TypeScript SDK（GitHub）](https://github.com/modelcontextprotocol/typescript-sdk)
 - [Anthropic —— Claude 模型与定价](https://platform.claude.com/docs/en/models/overview)
+
+## 下一步
+
+- [本地智能体还是 Claude？一份决策指南](/docs/models/local-or-claude-agent)

@@ -74,7 +74,7 @@ curl http://localhost:11434/v1/chat/completions \\
     "messages": [{"role": "user", "content": "Reply with the single word: ready"}]
   }'`}</PromptCard>
 
-<VerifyNote lastVerified="2026-06-28" source="https://docs.ollama.com/api/openai-compatibility">
+<VerifyNote lastVerified="2026-12-07" source="https://docs.ollama.com/api/openai-compatibility">
 Ollama `http://localhost:11434/v1` पर एक **OpenAI-संगत** Chat Completions API एक्सपोज़ करता है और फ़ंक्शन कॉलिंग के लिए एक `tools` array पास करने का समर्थन करता है। **कौन-से** मॉडल नेटिव टूल कॉलिंग का समर्थन करते हैं, और सटीक मॉडल नाम/टैग, अक्सर बदलते हैं — वर्तमान सूची <a href="https://ollama.com/library">ollama.com/library</a> पर ब्राउज़ करें और प्रति मॉडल टूल समर्थन की पुष्टि करें। टिकाऊ तथ्य (`tools` पैरामीटर वाला लोकल OpenAI-आकार का एंडपॉइंट) स्थिर है; विशिष्ट मॉडल नाम नाशवान है।
 </VerifyNote>
 
@@ -125,9 +125,9 @@ def run_agent(user_goal, tool_schemas, dispatch):
 ```python
 # server.py — a tiny local MCP server exposing one read-only tool.
 # Run it over stdio; an MCP client (your agent, Claude Code, ...) connects to it.
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer  # Python SDK 2.x; v1 called this FastMCP
 
-mcp = FastMCP("local-tools")
+mcp = MCPServer("local-tools")
 
 @mcp.tool()
 def search_notes(query: str) -> str:
@@ -141,8 +141,8 @@ if __name__ == "__main__":
 
 एजेंट इस सर्वर से कनेक्ट होता है, उससे अपने टूल्स की **सूची** बनाने के लिए कहता है, हर एक को उस OpenAI टूल स्कीमा में परिवर्तित करता है जिसे आपका लूप पहले से समझता है, और मॉडल की टूल कॉल्स को सर्वर पर रूट करता है। वही लूप, वास्तविक क्षमताएँ — और सर्वर किसी भी MCP-बोलने वाले क्लाइंट द्वारा पुनः उपयोग योग्य है।
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
-MCP **आधिकारिक SDKs** (अन्य के अलावा Python और TypeScript) के साथ आता है और लोकल सर्वर आमतौर पर **stdio** ट्रांसपोर्ट पर चलते हैं। सटीक पैकेज नाम, उच्च-स्तरीय सर्वर API (जैसे `FastMCP`), और ट्रांसपोर्ट विकल्प विकसित होते रहते हैं — कोड पिन करने से पहले <a href="https://modelcontextprotocol.io/docs/sdk">modelcontextprotocol.io/docs/sdk</a> पर SDK डॉक्स में वर्तमान उपयोग की पुष्टि करें। टिकाऊ तथ्य — ओपन मानक, क्लाइंट ↔ सर्वर, लोकल stdio सर्वर, आधिकारिक Python/TS SDKs — स्थिर हैं।
+<VerifyNote lastVerified="2026-12-07" source="https://py.sdk.modelcontextprotocol.io/v2/migration/#fastmcp-renamed-to-mcpserver">
+MCP **आधिकारिक SDKs** (अन्य के अलावा Python और TypeScript) के साथ आता है और लोकल सर्वर आमतौर पर **stdio** ट्रांसपोर्ट पर चलते हैं। SDK 2.0 में उच्च-स्तरीय Python सर्वर क्लास का नाम `FastMCP` से बदलकर `MCPServer` कर दिया गया, इसलिए नए `pip install mcp` पर `from mcp.server.fastmcp import FastMCP` विफल होता है; यदि v1 कोड रखना ही है तो `mcp<2` पिन करें। सटीक पैकेज नाम, सर्वर API, और ट्रांसपोर्ट विकल्प लगातार विकसित होते रहते हैं — कोड पिन करने से पहले <a href="https://modelcontextprotocol.io/docs/sdk">modelcontextprotocol.io/docs/sdk</a> पर SDK डॉक्स में वर्तमान उपयोग की पुष्टि करें। टिकाऊ तथ्य — ओपन मानक, क्लाइंट ↔ सर्वर, लोकल stdio सर्वर, आधिकारिक Python/TS SDKs — स्थिर हैं।
 </VerifyNote>
 
 ### 4. गार्डरेल (इसे न छोड़ें)
@@ -195,7 +195,7 @@ def hard_step(prompt, allow_cloud=False):
 दो नियम इसे ईमानदार रखते हैं: क्लाउड पथ **ऑप्ट-इन** है (डिफ़ॉल्ट रूप से बंद), और आप केवल वही भेजते हैं जिसकी उस एकल स्टेप को ज़रूरत है — आपका पूरा संदर्भ नहीं। लोकल मॉडल वर्कहॉर्स बना रहता है; Claude वह विशेषज्ञ है जिसे आप कठिन 5% के लिए बुलाते हैं। सटीक वर्तमान मॉडल ids और कीमत के लिए, नीचे दिया गया वेरिफ़ाई नोट देखें।
 
 <VerifyNote lastVerified="2026-09-29" source="https://platform.claude.com/docs/en/models/overview">
-Claude **मॉडल ids, संदर्भ विंडो, और प्रति-टोकन कीमतें** हर रिलीज़ के साथ बदलती हैं और यहाँ जानबूझकर पिन नहीं की गई हैं — `claude-sonnet-5-5` एक प्लेसहोल्डर है। क्लाउड पथ को वायर करने से पहले ऊपर दिए गए स्रोत पर वर्तमान लाइनअप और कीमत की पुष्टि करें। टिकाऊ डिज़ाइन (लोकल डिफ़ॉल्ट, एक स्टेप का ऑप्ट-इन एस्केलेशन) सटीक id पर निर्भर नहीं करता।
+Claude **मॉडल ids, संदर्भ विंडो, और प्रति-टोकन कीमतें** हर रिलीज़ के साथ बदलती हैं और यहाँ जानबूझकर पिन नहीं की गई हैं — `claude-sonnet-5-5` एक प्लेसहोल्डर है, और यह उदाहरण पहले जिस id (`claude-sonnet-4-5`) का उपयोग करता था, उसे 30 नवंबर 2026 को Claude API पर रिटायर करना निर्धारित था। क्लाउड पथ को वायर करने से पहले ऊपर दिए गए स्रोत पर वर्तमान लाइनअप और कीमत की पुष्टि करें। टिकाऊ डिज़ाइन (लोकल डिफ़ॉल्ट, एक स्टेप का ऑप्ट-इन एस्केलेशन) सटीक id पर निर्भर नहीं करता।
 </VerifyNote>
 
 <Callout type="warning" items={["लोकल एजेंट अब भी आपकी मशीन पर वास्तविक कार्य करते हैं — टूल्स को सैंडबॉक्स करें, विनाशकारी स्टेप्स के लिए अनुमोदन की मांग करें, लूप्स/बजट को सीमित करें, और टूल परिणामों को अविश्वसनीय (प्रॉम्प्ट-इंजेक्शन) मानें।"]} />
@@ -237,3 +237,7 @@ Claude **मॉडल ids, संदर्भ विंडो, और प्र�
 - [MCP Python SDK (GitHub)](https://github.com/modelcontextprotocol/python-sdk)
 - [MCP TypeScript SDK (GitHub)](https://github.com/modelcontextprotocol/typescript-sdk)
 - [Anthropic — Claude मॉडल और कीमत](https://platform.claude.com/docs/en/models/overview)
+
+## आगे
+
+- [लोकल एजेंट या Claude? एक निर्णय गाइड](/docs/models/local-or-claude-agent)

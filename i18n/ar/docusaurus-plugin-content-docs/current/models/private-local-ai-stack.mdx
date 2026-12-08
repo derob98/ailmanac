@@ -74,7 +74,7 @@ curl http://localhost:11434/v1/chat/completions \\
     "messages": [{"role": "user", "content": "Reply with the single word: ready"}]
   }'`}</PromptCard>
 
-<VerifyNote lastVerified="2026-06-28" source="https://docs.ollama.com/api/openai-compatibility">
+<VerifyNote lastVerified="2026-12-07" source="https://docs.ollama.com/api/openai-compatibility">
 يعرض Ollama واجهة Chat Completions **متوافقة مع OpenAI** على `http://localhost:11434/v1` ويدعم تمرير مصفوفة `tools` لاستدعاء الدوال. أمّا **أيّ** النماذج تدعم استدعاء الأدوات الأصلي، والأسماء/الوسوم الدقيقة للنماذج، فتتغيّر كثيرًا — تصفّح القائمة الراهنة على <a href="https://ollama.com/library">ollama.com/library</a> وتأكّد من دعم الأدوات لكل نموذج. الحقيقة الثابتة (نقطة نهاية محلية على شكل OpenAI مع معامل `tools`) مستقرة؛ أما اسم النموذج المحدّد فقابل للتقادم.
 </VerifyNote>
 
@@ -125,9 +125,9 @@ def run_agent(user_goal, tool_schemas, dispatch):
 ```python
 # server.py — a tiny local MCP server exposing one read-only tool.
 # Run it over stdio; an MCP client (your agent, Claude Code, ...) connects to it.
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer  # Python SDK 2.x; v1 called this FastMCP
 
-mcp = FastMCP("local-tools")
+mcp = MCPServer("local-tools")
 
 @mcp.tool()
 def search_notes(query: str) -> str:
@@ -141,8 +141,8 @@ if __name__ == "__main__":
 
 يتّصل الوكيل بهذا الخادم، ويطلب منه **سرد** أدواته، ويحوّل كلًّا منها إلى مخطط أداة OpenAI الذي تفهمه حلقتك بالفعل، ويوجّه استدعاءات الأدوات من النموذج إلى الخادم. نفس الحلقة، قدرات حقيقية — والخادم قابل لإعادة الاستخدام من قِبل أيّ عميل يتحدّث MCP.
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
-يأتي MCP مع **حزم SDK رسمية** (بايثون وTypeScript، من بين غيرها) وغالبًا ما تعمل الخوادم المحلية عبر نقل **stdio**. أما أسماء الحزم الدقيقة، وواجهة الخادم عالية المستوى (مثل `FastMCP`)، وخيارات النقل، فتتطوّر — تأكّد من الاستخدام الراهن في وثائق SDK على <a href="https://modelcontextprotocol.io/docs/sdk">modelcontextprotocol.io/docs/sdk</a> قبل تثبيت الشيفرة. الحقائق الثابتة — معيار مفتوح، عميل ↔ خادم، خوادم stdio محلية، حزم SDK رسمية لبايثون/TS — مستقرة.
+<VerifyNote lastVerified="2026-12-07" source="https://py.sdk.modelcontextprotocol.io/v2/migration/#fastmcp-renamed-to-mcpserver">
+يأتي MCP مع **حزم SDK رسمية** (بايثون وTypeScript، من بين غيرها) وغالبًا ما تعمل الخوادم المحلية عبر نقل **stdio**. أُعيدت تسمية صنف الخادم عالي المستوى في بايثون من `FastMCP` إلى `MCPServer` في SDK 2.0، لذا يفشل `from mcp.server.fastmcp import FastMCP` بعد تثبيت جديد عبر `pip install mcp`؛ ثبّت `mcp<2` إن كان لا بدّ من الإبقاء على شيفرة v1. أما أسماء الحزم الدقيقة، وواجهة الخادم، وخيارات النقل، فلا تزال تتطوّر — تأكّد من الاستخدام الراهن في وثائق SDK على <a href="https://modelcontextprotocol.io/docs/sdk">modelcontextprotocol.io/docs/sdk</a> قبل تثبيت الشيفرة. الحقائق الثابتة — معيار مفتوح، عميل ↔ خادم، خوادم stdio محلية، حزم SDK رسمية لبايثون/TS — مستقرة.
 </VerifyNote>
 
 ### 4. حاجز الحماية (لا تتخطَّ هذا)
@@ -195,7 +195,7 @@ def hard_step(prompt, allow_cloud=False):
 قاعدتان تُبقيان هذا نزيهًا: مسار السحابة **اختياري** (معطّل افتراضيًا)، ولا ترسل سوى ما تحتاجه تلك الخطوة الواحدة — لا سياقك كله. يبقى النموذج المحلي فرس العمل؛ وClaude هو المختصّ الذي تستدعيه لأصعب 5%. للاطّلاع على معرّفات النماذج وأسعارها الراهنة بالضبط، راجع ملاحظة التحقّق أدناه.
 
 <VerifyNote lastVerified="2026-09-29" source="https://platform.claude.com/docs/en/models/overview">
-تتغيّر **معرّفات نماذج Claude، ونوافذ سياقها، وأسعارها لكل توكِن** مع كل إصدار، وهي عمدًا غير مثبّتة هنا — `claude-sonnet-5-5` عنصر نائب. تأكّد من التشكيلة والأسعار الراهنة من المصدر أعلاه قبل توصيل مسار السحابة. التصميم الثابت (المحلي افتراضيًا، وتصعيد اختياري لخطوة واحدة) لا يعتمد على المعرّف الدقيق.
+تتغيّر **معرّفات نماذج Claude، ونوافذ سياقها، وأسعارها لكل توكِن** مع كل إصدار، وهي عمدًا غير مثبّتة هنا — `claude-sonnet-5-5` عنصر نائب، والمعرّف الذي كان هذا المثال يستخدمه سابقًا (`claude-sonnet-4-5`) كان من المقرّر إيقافه على Claude API في 30 نوفمبر 2026. تأكّد من التشكيلة والأسعار الراهنة من المصدر أعلاه قبل توصيل مسار السحابة. التصميم الثابت (المحلي افتراضيًا، وتصعيد اختياري لخطوة واحدة) لا يعتمد على المعرّف الدقيق.
 </VerifyNote>
 
 <Callout type="warning" items={["الوكلاء المحليون ما زالوا يتّخذون إجراءات حقيقية على جهازك — اعزل الأدوات في صندوق رملي، واطلب موافقة على الخطوات المدمّرة، وضع سقفًا للحلقات/الميزانية، وعامِل نتائج الأدوات كغير موثوقة (حقن الأوامر)."]} />
@@ -237,3 +237,7 @@ def hard_step(prompt, allow_cloud=False):
 - [MCP Python SDK (GitHub)](https://github.com/modelcontextprotocol/python-sdk)
 - [MCP TypeScript SDK (GitHub)](https://github.com/modelcontextprotocol/typescript-sdk)
 - [Anthropic — نماذج Claude وأسعارها](https://platform.claude.com/docs/en/models/overview)
+
+## التالي
+
+- [وكيل محلي أم Claude؟ دليل اتخاذ القرار](/docs/models/local-or-claude-agent)

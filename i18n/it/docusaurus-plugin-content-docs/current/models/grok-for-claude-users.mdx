@@ -2,7 +2,7 @@
 sidebar_position: 5.5
 title: "Grok per utenti Claude"
 description: "Padroneggi Claude, ma ti serve Grok di xAI? Le differenze che contano — ricerca in tempo reale su X/web, un'API compatibile con OpenAI e l'agente di coding Grok Build — più tutto ciò che si trasferisce."
-keywords: [Grok per utenti Claude, xAI Grok vs Claude, Grok API, Grok Build, grok-4.3, cambiare assistente AI]
+keywords: [Grok per utenti Claude, xAI Grok vs Claude, Grok API, Grok Build, grok-4.7, cambiare assistente AI]
 ---
 
 <LevelBadge level="beginner" />
@@ -16,7 +16,7 @@ Ragioni già in Claude. Poi un collega giura su **Grok** per le domande su ciò 
   "Sapere quando Grok tende a brillare — lavoro su attualità/eventi live e migrazioni drop-in da OpenAI",
 ]} />
 
-<VerifyNote lastVerified="2026-07-01" source="https://docs.x.ai/developers/models">
+<VerifyNote lastVerified="2026-12-06" source="https://docs.grok.com/developers/models">
 Nomi esatti dei modelli, numeri di versione, dimensioni delle finestre di contesto, piani tariffari e prezzi **cambiano di continuo** in xAI (Grok ha rilasciato diverse release minori nel solo 2026). Questa pagina insegna il modello mentale duraturo e la mappatura dei concetti; per qualsiasi nome, limite o prezzo specifico, controlla la documentazione aggiornata di xAI (linkata nelle Fonti) invece di fidarti di un numero riportato qui.
 </VerifyNote>
 
@@ -27,7 +27,7 @@ Se leggi una sola sezione, leggi questa. Ecco come le cose che conosci in Claude
 | In Claude lo chiami… | Nel mondo di Grok è… | Stessa idea? |
 | --- | --- | --- |
 | Claude.ai (l'app di chat) | L'**app Grok** (grok.com, le app di X, mobile) | Sì — la superficie consumer/assistente |
-| Selettore del modello (Opus / Sonnet / Haiku) | Le varianti di Grok (un modello di punta come **Grok 4.3**, una variante **fast** per il tool-calling, una variante **coding**) | Sì — stessa idea, nomi diversi |
+| Selettore del modello (Opus / Sonnet / Haiku) | L'elenco dei modelli di Grok (un modello di punta come **Grok 4.7**, release 4.x precedenti, varianti **reasoning** e **non-reasoning**, più modelli dedicati a immagini, video e voce) | Sì — stessa idea, nomi diversi |
 | Claude Code (coding agentico nel terminale) | **Grok Build** (la CLI agente di coding di xAI) | Simile — vedi sotto |
 | La Console / API + il workbench | L'**API xAI** (`https://api.x.ai/v1`) + la console xAI | Sì — superficie dev per prototipare e ottenere una chiave |
 | Tool use / function calling (API) | **Function calling** (in formato compatibile OpenAI) | Sì — stesso loop, e qui anche il JSON è familiare |
@@ -37,7 +37,7 @@ Il punto: non c'è quasi nessun *nuovo concetto* da imparare. Si tratta soprattu
 
 ## L'API è drop-in — questo è il punto chiave per chi costruisce
 
-Ecco la differenza che cambia di più per gli sviluppatori: **l'API xAI segue la specifica dell'API di OpenAI.** L'URL di base è `https://api.x.ai/v1`, quindi se hai già del codice che parla con un client compatibile OpenAI, migrare spesso significa solo *cambiare l'URL di base e sostituire la chiave.* <VerifyNote lastVerified="2026-07-01" source="https://docs.x.ai/developers/quickstart">xAI documenta la sua API come compatibile con OpenAI con URL di base `https://api.x.ai/v1`; la superficie di compatibilità esatta (quali parametri ed endpoint si mappano in modo pulito) evolve — verifica sul quickstart aggiornato di xAI.</VerifyNote>
+Ecco la differenza che cambia di più per gli sviluppatori: **l'API xAI segue la specifica dell'API di OpenAI.** L'URL di base è `https://api.x.ai/v1`, quindi se hai già del codice che parla con un client compatibile OpenAI, migrare spesso significa solo *cambiare l'URL di base e sostituire la chiave.* <VerifyNote lastVerified="2026-12-06" source="https://docs.grok.com/developers/quickstart">xAI documenta la sua API come compatibile con OpenAI con URL di base `https://api.x.ai/v1`; la superficie di compatibilità esatta (quali parametri ed endpoint si mappano in modo pulito) evolve — verifica sul quickstart aggiornato di xAI.</VerifyNote>
 
 Per un utente Claude vale la pena interiorizzarlo, perché la Messages API di Claude ha una *sua* forma (il suo formato di richiesta/risposta, i suoi blocchi `tool_use`/`tool_result`). Venendo da Claude, adatta il tuo riflesso così:
 
@@ -57,7 +57,7 @@ client = OpenAI(
 )
 
 resp = client.chat.completions.create(
-    model="grok-4.3",                # confirm the current id in xAI docs
+    model="grok-4.7",                # confirm the current id in xAI docs
     messages=[{"role": "user", "content": "Summarize today's top AI headline."}],
 )
 print(resp.choices[0].message.content)`}
@@ -70,7 +70,7 @@ print(resp.choices[0].message.content)`}
 
 ## La ricerca in tempo reale su X + web è il vero titolo di testa
 
-È qui che Grok diverge di più dalle tue abitudini con Claude. Grok è costruito da xAI con **accesso nativo, in tempo reale, alle informazioni da X (Twitter) e dal web**, e xAI posiziona la ricerca live come parte di prima classe del modo in cui il modello risponde. <VerifyNote lastVerified="2026-07-01" source="https://x.ai/news/grok-4">xAI descrive Grok con tool use nativo e integrazione di ricerca in tempo reale (compresi i dati di X); il comportamento esatto di recupero, la freschezza e gli eventuali limiti per piano cambiano — verifica sulle pagine di prodotto aggiornate di xAI.</VerifyNote>
+È qui che Grok diverge di più dalle tue abitudini con Claude. Grok è costruito da xAI con **accesso nativo, in tempo reale, alle informazioni da X (Twitter) e dal web**, e xAI posiziona la ricerca live come parte di prima classe del modo in cui il modello risponde. <VerifyNote lastVerified="2026-12-06" source="https://docs.grok.com/developers/tools/overview">xAI documenta Web Search e X Search come strumenti integrati dell'API accanto al function calling; il comportamento esatto di recupero, la freschezza e gli eventuali limiti per piano cambiano — verifica sulle pagine di prodotto aggiornate di xAI.</VerifyNote>
 
 Per un utente Claude, il cambio mentale è questo: con Claude ricorri a uno strumento di ricerca, a una pipeline di retrieval o a un connettore quando ti serve informazione *attuale*, e ragioni con attenzione sul tuo knowledge cutoff. Con Grok, "cosa sta succedendo proprio ora su X / sul web" è più vicino a un default integrato. Questo rende Grok una scelta naturale per le domande **live, di attualità e sul polso sociale** — e cambia ciò di cui dovresti *diffidare*: i risultati live richiedono comunque la stessa disciplina di verifica delle fonti che applicheresti a qualsiasi contenuto web.
 
@@ -84,15 +84,15 @@ Per l'idea più profonda del *perché* recenza e verità non sono la stessa cosa
 
 ## Grok Build è la risposta di xAI a Claude Code
 
-Se vivi in **Claude Code**, il **Grok Build** di xAI è l'analogo più vicino: un agente di coding che guidi dal terminale, in competizione nella stessa corsia di Claude Code e della Codex CLI di OpenAI. È costruito attorno a una variante di Grok ottimizzata per il coding e a un approccio con sub-agenti paralleli per lavorare su codebase più grandi, con una modalità autonoma a lunga esecuzione per delegare compiti più impegnativi. <VerifyNote lastVerified="2026-07-01" source="https://docs.x.ai/developers/models">xAI ha rilasciato una CLI agente di coding (Grok Build) e una variante di modello ottimizzata per il coding; la disponibilità (es. quale piano di abbonamento), l'insieme esatto delle funzionalità e l'ID del modello cambiano rapidamente — considera i dettagli specifici come sensibili al tempo e verificali.</VerifyNote>
+Se vivi in **Claude Code**, il **Grok Build** di xAI è l'analogo più vicino: un agente di coding in competizione nella stessa corsia di Claude Code e della Codex CLI di OpenAI. Gira nel tuo terminale con il comando `grok` (in modo interattivo, oppure headless con `grok -p` per script e CI) e come app desktop, la **Agents Window**. Avvia sub-agenti con un proprio contesto, esegue task in background e offre i Cloud Agents nei piani superiori. Non c'è un modello di coding separato da scegliere: xAI consiglia il suo modello di punta Grok 4.7 per il codice, e Grok Build può eseguire anche modelli di frontiera di altri provider. <VerifyNote lastVerified="2026-12-06" source="https://docs.grok.com/build/overview">xAI documenta Grok Build come un'interfaccia da terminale (il comando `grok`, con modalità headless) e una Agents Window desktop, venduto come parte di The X Subscription; piani, modelli inclusi e funzionalità cambiano rapidamente — considera i dettagli specifici come sensibili al tempo e verificali.</VerifyNote>
 
 I concetti si trasferiscono quasi uno a uno da Claude Code:
 
 | Idea di Claude Code | Analogo in Grok Build | Note |
 | --- | --- | --- |
 | Modifiche agentiche dal terminale | Uguale — una CLI agente di coding | Il loop centrale (leggi → pianifica → modifica → esegui) è la forma condivisa di tutta questa categoria |
-| Sub-agenti / lavoro parallelo | Architettura con sub-agenti paralleli | Entrambi suddividono il lavoro grande tra collaboratori; i dettagli di orchestrazione differiscono |
-| Compiti autonomi a lunga esecuzione | Una modalità "porta a termine l'obiettivo" a lunga esecuzione | Delega un'implementazione più grande e lasciala pianificare-eseguire-verificare |
+| Sub-agenti / lavoro parallelo | Sub-agenti (sessioni figlie con un proprio contesto) | Entrambi suddividono il lavoro grande tra collaboratori; i dettagli di orchestrazione differiscono |
+| Esecuzioni in background e nel cloud | Task in background, più i Cloud Agents nei piani superiori | Delega un'implementazione più grande e lasciala girare senza di te |
 
 Il punto duraturo: **la capacità di guidare una CLI agente di coding è portabile.** Scrivere un compito chiaro, tenere il contesto stretto, rivedere i diff e guidare con checkpoint sono le stesse discipline, che l'agente sia Claude Code, Codex o Grok Build. Vedi [Cos'è Claude Code?](/docs/claude-code/what-is-claude-code) per il modello mentale, e [Agenti di coding locali](/docs/models/local-coding-agents) per il panorama più ampio.
 
@@ -119,15 +119,15 @@ La risposta onesta il più delle volte: **quello in cui tu (o il tuo team) siete
   {front: "L'app Grok (grok.com / in X)", back: "La superficie consumer/assistente di xAI, strettamente legata a X. ≈ Claude.ai."},
   {front: "API xAI (api.x.ai/v1)", back: "Endpoint compatibile con OpenAI. Migra il codice compatibile OpenAI cambiando l'URL di base + la chiave. Forma diversa dalla Messages API di Claude."},
   {front: "Ricerca in tempo reale su X + web", back: "Il grounding live integrato di Grok sui dati di X/web. La più grande differenza reale rispetto a Claude — ricorrivi per la freschezza, ma verifica comunque le fonti."},
-  {front: "Grok Build", back: "L'agente di coding da terminale di xAI, con sub-agenti paralleli e una modalità autonoma a lunga esecuzione. ≈ Claude Code / OpenAI Codex CLI."},
-  {front: "Varianti di Grok (es. Grok 4.3, una variante fast, una variante coding)", back: "La versione di Grok del selettore di modello. ≈ Opus/Sonnet/Haiku — scegli per profondità, velocità o coding."},
+  {front: "Grok Build", back: "L'agente di coding di xAI: l'interfaccia da terminale `grok` più un'app desktop, con sub-agenti e task in background. ≈ Claude Code / OpenAI Codex CLI."},
+  {front: "Modelli Grok (es. Grok 4.7, varianti reasoning / non-reasoning)", back: "La versione di Grok del selettore di modello. ≈ Opus/Sonnet/Haiku — scegli in base a capacità, velocità e costo."},
   {front: "Function calling", back: "Il tool use di Grok, in JSON compatibile con OpenAI. Stesso loop dichiara→chiama→esegui→restituisci del tool use di Claude — e qui il JSON si trasferisce più direttamente."},
 ]} />
 
 <Quiz title="Verifica te stesso" questions={[
   {q: "Hai un servizio già scritto per un client compatibile con OpenAI e vuoi provare Grok. Qual è la mossa duratura e a minore attrito?", options: ["Riscrivere prima tutto nel formato Messages API di Claude", "Cambiare l'URL di base in https://api.x.ai/v1, sostituire con una chiave xAI e impostare un ID modello Grok attuale", "Non puoi — xAI ha un dialetto API completamente proprietario"], answer: 1, explain: "L'API di xAI è compatibile con OpenAI con URL di base https://api.x.ai/v1, quindi un'integrazione in stile OpenAI di solito migra cambiando l'URL di base, la chiave e l'ID del modello. (Riesegui comunque le valutazioni — stesso formato di trasmissione, modello diverso.)"},
   {q: "Un compito è 'riassumi cosa dice la gente sull'annuncio di oggi su X.' Perché Grok potrebbe essere la scelta naturale — e quale disciplina si applica comunque?", options: ["Grok è sempre più accurato di Claude, quindi non serve verificare", "La ricerca nativa in tempo reale su X/web di Grok si adatta alle domande live/attuali, ma dovresti comunque verificare le fonti e trattare i post virali come affermazioni", "Solo Claude può accedere al web, quindi è una domanda trabocchetto"], answer: 1, explain: "Il grounding in tempo reale su X/web è la forza strutturale di Grok per la freschezza. Ma live ≠ autorevole — la stessa disciplina di verifica delle fonti e sulle allucinazioni del tuo lavoro con Claude si applica ancora."},
-  {q: "Adori il flusso di lavoro di Claude Code. Qual è il modo corretto di pensare a Grok Build?", options: ["Un paradigma totalmente diverso che devi reimparare da zero", "La stessa categoria di CLI agente di coding — le capacità di guida si trasferiscono, differiscono solo i dettagli di orchestrazione e il modello", "Uno strumento solo GUI senza flusso di lavoro da terminale"], answer: 1, explain: "Grok Build è l'agente di coding da terminale di xAI (sub-agenti paralleli, una modalità a lunga esecuzione), pienamente nella categoria di Claude Code / Codex. Le discipline per guidarlo — compiti chiari, contesto stretto, revisione dei diff — si trasferiscono direttamente."},
+  {q: "Adori il flusso di lavoro di Claude Code. Qual è il modo corretto di pensare a Grok Build?", options: ["Un paradigma totalmente diverso che devi reimparare da zero", "La stessa categoria di CLI agente di coding — le capacità di guida si trasferiscono, differiscono solo i dettagli di orchestrazione e il modello", "Uno strumento solo GUI senza flusso di lavoro da terminale"], answer: 1, explain: "Grok Build è l'agente di coding di xAI (un'interfaccia da terminale con sub-agenti e task in background, più un'app desktop), pienamente nella categoria di Claude Code / Codex. Le discipline per guidarlo — compiti chiari, contesto stretto, revisione dei diff — si trasferiscono direttamente."},
 ]} />
 
 <Callout type="takeaways" items={[
@@ -140,11 +140,11 @@ La risposta onesta il più delle volte: **quello in cui tu (o il tuo team) siete
 
 ## Fonti e approfondimenti
 
-- [Models | xAI Docs](https://docs.x.ai/developers/models) — l'elenco canonico e aggiornato dei modelli Grok, delle finestre di contesto e dei prezzi.
-- [Quickstart | xAI Docs](https://docs.x.ai/developers/quickstart) — l'URL di base compatibile con OpenAI e la configurazione della prima chiamata.
-- [Structured Outputs | xAI Docs](https://docs.x.ai/developers/model-capabilities/text/structured-outputs) — supporto per output vincolato da schema.
-- [Tools Overview | xAI Docs](https://docs.x.ai/docs/guides/tools/overview) — function calling e strumenti nativi (ricerca web/X, codice).
-- [Grok 4 | xAI](https://x.ai/news/grok-4) — l'inquadramento da parte di xAI del modello di punta, del tool use nativo e della ricerca in tempo reale.
+- [Models | xAI Docs](https://docs.grok.com/developers/models) — l'elenco canonico e aggiornato dei modelli Grok, delle finestre di contesto e dei prezzi.
+- [Quickstart | xAI Docs](https://docs.grok.com/developers/quickstart) — l'URL di base compatibile con OpenAI e la configurazione della prima chiamata.
+- [Structured Outputs | xAI Docs](https://docs.grok.com/developers/model-capabilities/text/structured-outputs) — supporto per output vincolato da schema.
+- [Tools Overview | xAI Docs](https://docs.grok.com/developers/tools/overview) — function calling e strumenti nativi (ricerca web/X, codice).
+- [Grok 4 | xAI](https://spacexsi.com/news/grok-4) — l'inquadramento da parte di xAI del modello di punta, del tool use nativo e della ricerca in tempo reale.
 - [API: Frontier Models | xAI](https://x.ai/api) — la panoramica del prodotto per sviluppatori e il posizionamento.
 
 ## Prossimi passi
