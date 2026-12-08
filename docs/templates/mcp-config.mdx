@@ -6,7 +6,7 @@ description: ".mcp.json plus minimal stdio and remote server starters."
 
 <LevelBadge level="intermediate" />
 
-<VerifyNote lastVerified="2026-11-10" source="https://modelcontextprotocol.io">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io">
 MCP config keys and SDK APIs evolve — confirm against the official MCP docs and the [Claude Code MCP docs](https://code.claude.com/docs/en/mcp). Which reference servers are still maintained changes too; the archived set below was checked against the npm registry and [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers).
 </VerifyNote>
 
@@ -56,25 +56,30 @@ A tiny server exposing one tool. Adapt the handler to your data.
 
 ```ts
 import { McpServer } from "@modelcontextprotocol/server";
-import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
-const server = new McpServer({ name: "echo", version: "1.0.0" });
+// serveStdio calls this whenever it needs an instance, so return a fresh server each time.
+function createServer() {
+  const server = new McpServer({ name: "echo", version: "1.0.0" });
 
-server.registerTool(
-  "echo",
-  {
-    description: "Echo back the provided text",
-    inputSchema: z.object({ text: z.string().describe("Text to echo back") }),
-  },
-  async ({ text }) => ({ content: [{ type: "text", text: `You said: ${text}` }] }),
-);
+  server.registerTool(
+    "echo",
+    {
+      description: "Echo back the provided text",
+      inputSchema: z.object({ text: z.string().describe("Text to echo back") }),
+    },
+    async ({ text }) => ({ content: [{ type: "text", text: `You said: ${text}` }] }),
+  );
 
-await server.connect(new StdioServerTransport());
+  return server;
+}
+
+serveStdio(createServer);
 ```
 
 :::note[SDK package rename (MCP TS SDK v2)]
-`@modelcontextprotocol/sdk` was split into `@modelcontextprotocol/server` and `@modelcontextprotocol/client` in v2. The v1 package still receives bug fixes; new projects should use v2.
+`@modelcontextprotocol/sdk` was split into `@modelcontextprotocol/server` and `@modelcontextprotocol/client` in v2. The v1 package still receives bug fixes; new projects should use v2. In v2, serve over stdio with `serveStdio(createServer)`: it negotiates the protocol revision per client, while the older `server.connect(new StdioServerTransport())` wiring only serves 2025-era clients.
 :::
 
 ## Minimal stdio server (Python)

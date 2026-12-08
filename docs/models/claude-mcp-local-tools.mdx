@@ -24,7 +24,7 @@ You want Claude to be the **brain** and your machine to supply the **hands** —
 
 Anthropic introduced and open-sourced MCP, and from day one it shipped with **local MCP server support** so Claude could connect to internal systems and datasets running on your own machine.
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io/">
 Adoption numbers, the spec revision date, governance (MCP's stewardship), and the exact roster of clients that support MCP change frequently. Treat any specific figure as perishable and confirm at <a href="https://modelcontextprotocol.io/">modelcontextprotocol.io</a> and Anthropic's announcement. The durable facts — MCP is an open standard, client ↔ server, servers can run locally, broadly adopted across clients — are stable.
 </VerifyNote>
 
@@ -71,7 +71,7 @@ The model never touches your disk directly — it asks the local server, and the
 The fastest path is Claude Code's `claude mcp add` command, which registers a server the client will launch over stdio. The general shape is a name, then the command that starts the server.
 
 <Steps items={[
-  {title: "Pick a server you trust", body: "Start with an official reference server (e.g. the filesystem server) so the behavior is known. Anthropic maintains a collection of reference MCP servers you can run locally — filesystem, git, memory, fetch, and more."},
+  {title: "Pick a server you trust", body: "Start with an official reference server (e.g. the filesystem server) so the behavior is known. The MCP steering group maintains a small set of reference MCP servers you can run locally — filesystem, git, memory, fetch, time, and a few more."},
   {title: "Register it with the client", body: "Use `claude mcp add <name> -- <command...>`. The part after `--` is exactly the command Claude Code will run to launch the server as a local subprocess; it talks to it over stdio."},
   {title: "Confirm it loaded", body: "Run `claude mcp list` to see registered servers, then start a session and ask Claude what tools it now has. The server's tools should appear as callable capabilities."},
   {title: "Use it in a task", body: "Give Claude a goal that needs the new capability (\"read the files under ./notes and summarize them\"). Claude calls the server's tools; the work happens locally."},
@@ -94,40 +94,47 @@ If you prefer editing config directly, a stdio server is declared by the command
 }
 ```
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io/">
 The exact `claude mcp` subcommands, configuration scopes, config-file location, and the precise package names of reference servers evolve. Confirm the current syntax in the <a href="/docs/claude-code/mcp">Claude Code MCP guide</a> and the reference-servers repo before relying on a specific flag or package name.
 </VerifyNote>
 
 ## Build a tiny MCP server
 
-A server is just a program that uses an MCP SDK, declares a tool, and starts a stdio transport. Here is the whole idea in TypeScript — one tool that adds two numbers (swap the body for "run my script", "query my DB", "call my local model"):
+A server is just a program that uses an MCP SDK, declares a tool, and serves it over stdio. Here is the whole idea in TypeScript with the v2 SDK (`@modelcontextprotocol/server`) — one tool that adds two numbers (swap the body for "run my script", "query my DB", "call my local model"):
 
 ```bash
-npm install @modelcontextprotocol/sdk zod
+npm install @modelcontextprotocol/server zod
 ```
 
 ```ts
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
-const server = new McpServer({ name: "my-local-tools", version: "0.1.0" });
+// serveStdio may build more than one instance, so return a fresh server each call.
+function createServer() {
+  const server = new McpServer({ name: "my-local-tools", version: "0.1.0" });
 
-// Declare ONE tool. Inputs are typed; the body runs locally with your privileges.
-server.registerTool(
-  "add",
-  {
-    description: "Add two numbers",
-    inputSchema: { a: z.number(), b: z.number() },
-  },
-  async ({ a, b }) => ({
-    content: [{ type: "text", text: String(a + b) }],
-  }),
-);
+  // Declare ONE tool. Inputs are typed; the body runs locally with your privileges.
+  server.registerTool(
+    "add",
+    {
+      description: "Add two numbers",
+      inputSchema: z.object({ a: z.number(), b: z.number() }),
+    },
+    async ({ a, b }) => ({
+      content: [{ type: "text", text: String(a + b) }],
+    }),
+  );
+
+  return server;
+}
 
 // Talk to the client over stdio — this is what makes it a LOCAL server.
-await server.connect(new StdioServerTransport());
+serveStdio(createServer);
 ```
+
+`serveStdio` negotiates the protocol revision with each client, so the server answers both current (2026-07-28) clients and older ones. The v1 pattern `server.connect(new StdioServerTransport())` still compiles, but a server wired that way only serves 2025-era clients. Compile to JavaScript first (`npx tsc`), then point Claude at the built file.
 
 Register it with Claude exactly like any other stdio server — point the launch command at your file:
 
