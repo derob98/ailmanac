@@ -74,7 +74,7 @@ curl http://localhost:11434/v1/chat/completions \\
     "messages": [{"role": "user", "content": "Reply with the single word: ready"}]
   }'`}</PromptCard>
 
-<VerifyNote lastVerified="2026-06-28" source="https://docs.ollama.com/api/openai-compatibility">
+<VerifyNote lastVerified="2026-12-07" source="https://docs.ollama.com/api/openai-compatibility">
 Ollama stellt eine **OpenAI-kompatible** Chat-Completions-API unter `http://localhost:11434/v1` bereit und unterstützt die Übergabe eines `tools`-Arrays für Funktionsaufrufe. **Welche** Modelle native Tool-Aufrufe unterstützen und die genauen Modellnamen/-tags ändern sich häufig — durchsuche die aktuelle Liste unter <a href="https://ollama.com/library">ollama.com/library</a> und bestätige die Tool-Unterstützung pro Modell. Die beständige Tatsache (lokaler Endpunkt im OpenAI-Format mit einem `tools`-Parameter) ist stabil; der spezifische Modellname ist vergänglich.
 </VerifyNote>
 
@@ -125,9 +125,9 @@ Ein minimaler Python-MCP-Server, der ein sicheres, schreibgeschütztes Tool bere
 ```python
 # server.py — a tiny local MCP server exposing one read-only tool.
 # Run it over stdio; an MCP client (your agent, Claude Code, ...) connects to it.
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer  # Python SDK 2.x; v1 called this FastMCP
 
-mcp = FastMCP("local-tools")
+mcp = MCPServer("local-tools")
 
 @mcp.tool()
 def search_notes(query: str) -> str:
@@ -141,8 +141,8 @@ if __name__ == "__main__":
 
 Der Agent verbindet sich mit diesem Server, bittet ihn, seine Tools **aufzulisten**, konvertiert jedes in das OpenAI-Tool-Schema, das deine Schleife bereits versteht, und leitet die Tool-Aufrufe des Modells an den Server weiter. Dieselbe Schleife, echte Fähigkeiten — und der Server ist von jedem MCP-fähigen Client wiederverwendbar.
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
-MCP liefert **offizielle SDKs** (Python und TypeScript, unter anderem) und lokale Server laufen üblicherweise über den **stdio**-Transport. Genaue Paketnamen, die High-Level-Server-API (z. B. `FastMCP`) und Transport-Optionen entwickeln sich weiter — bestätige die aktuelle Verwendung in der SDK-Dokumentation unter <a href="https://modelcontextprotocol.io/docs/sdk">modelcontextprotocol.io/docs/sdk</a>, bevor du Code festschreibst. Die beständigen Fakten — offener Standard, Client ↔ Server, lokale stdio-Server, offizielle Python-/TS-SDKs — sind stabil.
+<VerifyNote lastVerified="2026-12-07" source="https://py.sdk.modelcontextprotocol.io/v2/migration/#fastmcp-renamed-to-mcpserver">
+MCP liefert **offizielle SDKs** (Python und TypeScript, unter anderem) und lokale Server laufen üblicherweise über den **stdio**-Transport. Die High-Level-Server-Klasse in Python wurde in SDK 2.0 von `FastMCP` in `MCPServer` umbenannt, daher schlägt `from mcp.server.fastmcp import FastMCP` nach einem frischen `pip install mcp` fehl; pinne `mcp<2`, wenn du v1-Code behalten musst. Genaue Paketnamen, die Server-API und Transport-Optionen entwickeln sich laufend weiter — bestätige die aktuelle Verwendung in der SDK-Dokumentation unter <a href="https://modelcontextprotocol.io/docs/sdk">modelcontextprotocol.io/docs/sdk</a>, bevor du Code festschreibst. Die beständigen Fakten — offener Standard, Client ↔ Server, lokale stdio-Server, offizielle Python-/TS-SDKs — sind stabil.
 </VerifyNote>
 
 ### 4. Der Schutzmechanismus (überspringe das nicht)
@@ -195,7 +195,7 @@ def hard_step(prompt, allow_cloud=False):
 Zwei Regeln halten das ehrlich: Der Cloud-Pfad ist **opt-in** (standardmäßig aus) und du sendest nur das, was dieser einzelne Schritt braucht — nicht deinen gesamten Kontext. Das lokale Modell bleibt das Arbeitspferd; Claude ist der Spezialist, den du für die schwierigen 5 % rufst. Die genauen aktuellen Modell-IDs und Preise findest du in der Verifizierungsnotiz unten.
 
 <VerifyNote lastVerified="2026-09-29" source="https://platform.claude.com/docs/en/models/overview">
-Claude-**Modell-IDs, Kontextfenster und Preise pro Token** ändern sich mit jedem Release und sind hier bewusst nicht festgeschrieben — `claude-sonnet-5-5` ist ein Platzhalter. Bestätige die aktuelle Aufstellung und Preise an der oben genannten Quelle, bevor du den Cloud-Pfad verdrahtest. Das beständige Design (lokaler Standard, opt-in-Eskalation eines Schritts) hängt nicht von der genauen ID ab.
+Claude-**Modell-IDs, Kontextfenster und Preise pro Token** ändern sich mit jedem Release und sind hier bewusst nicht festgeschrieben — `claude-sonnet-5-5` ist ein Platzhalter, und die zuvor in diesem Beispiel verwendete ID (`claude-sonnet-4-5`) sollte laut Plan am 30. November 2026 auf der Claude API abgeschaltet werden. Bestätige die aktuelle Aufstellung und Preise an der oben genannten Quelle, bevor du den Cloud-Pfad verdrahtest. Das beständige Design (lokaler Standard, opt-in-Eskalation eines Schritts) hängt nicht von der genauen ID ab.
 </VerifyNote>
 
 <Callout type="warning" items={["Lokale Agenten führen immer noch echte Aktionen auf deinem Rechner aus — sandboxe Tools, verlange Freigabe für destruktive Schritte, begrenze Schleifen/Budget und behandle Tool-Ergebnisse als nicht vertrauenswürdig (Prompt-Injection)."]} />
@@ -237,3 +237,7 @@ Claude-**Modell-IDs, Kontextfenster und Preise pro Token** ändern sich mit jede
 - [MCP Python SDK (GitHub)](https://github.com/modelcontextprotocol/python-sdk)
 - [MCP TypeScript SDK (GitHub)](https://github.com/modelcontextprotocol/typescript-sdk)
 - [Anthropic — Claude-Modelle & Preise](https://platform.claude.com/docs/en/models/overview)
+
+## Weiter
+
+- [Lokaler Agent oder Claude? Ein Entscheidungsleitfaden](/docs/models/local-or-claude-agent)

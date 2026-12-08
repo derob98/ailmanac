@@ -74,7 +74,7 @@ curl http://localhost:11434/v1/chat/completions \\
     "messages": [{"role": "user", "content": "Reply with the single word: ready"}]
   }'`}</PromptCard>
 
-<VerifyNote lastVerified="2026-06-28" source="https://docs.ollama.com/api/openai-compatibility">
+<VerifyNote lastVerified="2026-12-07" source="https://docs.ollama.com/api/openai-compatibility">
 Ollama는 `http://localhost:11434/v1`에서 **OpenAI 호환** Chat Completions API를 노출하며, 함수 호출을 위한 `tools` 배열 전달을 지원합니다. **어떤** 모델이 네이티브 도구 호출을 지원하는지, 그리고 정확한 모델 이름/태그는 자주 바뀝니다 — <a href="https://ollama.com/library">ollama.com/library</a>에서 현재 목록을 살펴보고 모델별로 도구 지원 여부를 확인하세요. 지속적인 사실(`tools` 파라미터를 가진 로컬 OpenAI 형태 엔드포인트)은 안정적이며, 특정 모델 이름은 유통기한이 있습니다.
 </VerifyNote>
 
@@ -125,9 +125,9 @@ def run_agent(user_goal, tool_schemas, dispatch):
 ```python
 # server.py — a tiny local MCP server exposing one read-only tool.
 # Run it over stdio; an MCP client (your agent, Claude Code, ...) connects to it.
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer  # Python SDK 2.x; v1 called this FastMCP
 
-mcp = FastMCP("local-tools")
+mcp = MCPServer("local-tools")
 
 @mcp.tool()
 def search_notes(query: str) -> str:
@@ -141,8 +141,8 @@ if __name__ == "__main__":
 
 에이전트는 이 서버에 연결하고, 도구 목록을 **조회**하도록 요청하고, 각 도구를 당신의 루프가 이미 이해하는 OpenAI 도구 스키마로 변환하고, 모델의 도구 호출을 서버로 라우팅합니다. 같은 루프, 실제 기능 — 그리고 서버는 MCP를 사용하는 어떤 클라이언트든 재사용할 수 있습니다.
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
-MCP는 **공식 SDK**(Python과 TypeScript를 비롯한)를 제공하며 로컬 서버는 흔히 **stdio** 전송 위에서 실행됩니다. 정확한 패키지 이름, 상위 수준 서버 API(예: `FastMCP`), 전송 옵션은 진화합니다 — 코드를 고정하기 전에 <a href="https://modelcontextprotocol.io/docs/sdk">modelcontextprotocol.io/docs/sdk</a>의 SDK 문서에서 현재 사용법을 확인하세요. 지속적인 사실 — 오픈 표준, 클라이언트 ↔ 서버, 로컬 stdio 서버, 공식 Python/TS SDK — 는 안정적입니다.
+<VerifyNote lastVerified="2026-12-07" source="https://py.sdk.modelcontextprotocol.io/v2/migration/#fastmcp-renamed-to-mcpserver">
+MCP는 **공식 SDK**(Python과 TypeScript를 비롯한)를 제공하며 로컬 서버는 흔히 **stdio** 전송 위에서 실행됩니다. 상위 수준 Python 서버 클래스는 SDK 2.0에서 `FastMCP`에서 `MCPServer`로 이름이 바뀌었으므로, 새로 `pip install mcp`를 하면 `from mcp.server.fastmcp import FastMCP`는 실패합니다. v1 코드를 유지해야 한다면 `mcp<2`로 고정하세요. 정확한 패키지 이름, 서버 API, 전송 옵션은 계속 진화합니다 — 코드를 고정하기 전에 <a href="https://modelcontextprotocol.io/docs/sdk">modelcontextprotocol.io/docs/sdk</a>의 SDK 문서에서 현재 사용법을 확인하세요. 지속적인 사실 — 오픈 표준, 클라이언트 ↔ 서버, 로컬 stdio 서버, 공식 Python/TS SDK — 는 안정적입니다.
 </VerifyNote>
 
 ### 4. 가드레일 (이것을 건너뛰지 마세요)
@@ -195,7 +195,7 @@ def hard_step(prompt, allow_cloud=False):
 두 가지 규칙이 이것을 정직하게 유지합니다: 클라우드 경로는 **옵트인**(기본적으로 꺼짐)이며, 당신은 그 단일 단계가 필요로 하는 것만 보내지 — 당신의 전체 컨텍스트를 보내지 않습니다. 로컬 모델은 여전히 주력이고, Claude는 어려운 5%를 위해 호출하는 전문가입니다. 정확한 현재 모델 id와 가격은 아래 검증 노트를 참고하세요.
 
 <VerifyNote lastVerified="2026-09-29" source="https://platform.claude.com/docs/en/models/overview">
-Claude **모델 id, 컨텍스트 윈도우, 토큰당 가격**은 릴리스마다 바뀌며 여기에 의도적으로 고정하지 않았습니다 — `claude-sonnet-5-5`는 자리표시자입니다. 클라우드 경로를 연결하기 전에 위 소스에서 현재 라인업과 가격을 확인하세요. 지속적인 설계(로컬 기본, 한 단계의 옵트인 에스컬레이션)는 정확한 id에 의존하지 않습니다.
+Claude **모델 id, 컨텍스트 윈도우, 토큰당 가격**은 릴리스마다 바뀌며 여기에 의도적으로 고정하지 않았습니다 — `claude-sonnet-5-5`는 자리표시자입니다. 이 예제에서 이전에 사용하던 id(`claude-sonnet-4-5`)는 2026년 11월 30일에 Claude API에서 은퇴할 예정이었습니다. 클라우드 경로를 연결하기 전에 위 소스에서 현재 라인업과 가격을 확인하세요. 지속적인 설계(로컬 기본, 한 단계의 옵트인 에스컬레이션)는 정확한 id에 의존하지 않습니다.
 </VerifyNote>
 
 <Callout type="warning" items={["로컬 에이전트는 여전히 당신의 기기에서 실제 작업을 수행합니다 — 도구를 샌드박싱하고, 파괴적 단계에는 승인을 요구하고, 루프/예산을 상한 걸고, 도구 결과를 신뢰할 수 없는 것으로 취급하세요(프롬프트 인젝션)."]} />
@@ -237,3 +237,7 @@ Claude **모델 id, 컨텍스트 윈도우, 토큰당 가격**은 릴리스마�
 - [MCP Python SDK (GitHub)](https://github.com/modelcontextprotocol/python-sdk)
 - [MCP TypeScript SDK (GitHub)](https://github.com/modelcontextprotocol/typescript-sdk)
 - [Anthropic — Claude 모델 및 가격](https://platform.claude.com/docs/en/models/overview)
+
+## 다음
+
+- [로컬 에이전트 vs Claude: 의사결정 가이드](/docs/models/local-or-claude-agent)
