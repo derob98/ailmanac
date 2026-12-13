@@ -2,7 +2,7 @@
 sidebar_position: 5.5
 title: "Claude उपयोगकर्ताओं के लिए Grok"
 description: "Claude में पारंगत, पर xAI का Grok चाहिए? जो अंतर मायने रखते हैं — रीयल-टाइम X/वेब सर्च, एक OpenAI-संगत API, और Grok Build कोडिंग एजेंट — साथ ही वह सब कुछ जो ट्रांसफर होता है।"
-keywords: [Claude उपयोगकर्ताओं के लिए Grok, xAI Grok बनाम Claude, Grok API, Grok Build, grok-4.3, AI असिस्टेंट बदलना]
+keywords: [Claude उपयोगकर्ताओं के लिए Grok, xAI Grok बनाम Claude, Grok API, Grok Build, grok-4.7, AI असिस्टेंट बदलना]
 ---
 
 <LevelBadge level="beginner" />
@@ -16,7 +16,7 @@ keywords: [Claude उपयोगकर्ताओं के लिए Grok, xA
   "जानें कि Grok कब चमकता है — लाइव/करंट-इवेंट्स काम और ड्रॉप-इन OpenAI माइग्रेशन",
 ]} />
 
-<VerifyNote lastVerified="2026-07-01" source="https://docs.x.ai/developers/models">
+<VerifyNote lastVerified="2026-12-06" source="https://docs.grok.com/developers/models">
 xAI पर सटीक मॉडल नाम, वर्शन नंबर, context-window आकार, प्लान टियर, और कीमतें **लगातार बदलती हैं** (Grok ने अकेले 2026 में कई पॉइंट रिलीज़ शिप किए हैं)। यह पेज टिकाऊ मानसिक मॉडल और अवधारणा-मैपिंग सिखाता है; किसी भी विशिष्ट नाम, सीमा, या कीमत के लिए, यहाँ के किसी नंबर पर भरोसा करने के बजाय xAI के अपने वर्तमान दस्तावेज़ (Sources में लिंक) देखें।
 </VerifyNote>
 
@@ -27,7 +27,7 @@ xAI पर सटीक मॉडल नाम, वर्शन नंबर, co
 | Claude में आप इसे कहते हैं… | Grok की दुनिया में यह है… | वही विचार? |
 | --- | --- | --- |
 | Claude.ai (चैट ऐप) | **Grok ऐप** (grok.com, X ऐप्स, मोबाइल) | हाँ — उपभोक्ता/असिस्टेंट सतह |
-| मॉडल चयनकर्ता (Opus / Sonnet / Haiku) | Grok के वेरिएंट (**Grok 4.3** जैसा फ्लैगशिप, एक **fast** tool-calling वेरिएंट, एक **coding** वेरिएंट) | हाँ — वही विचार, अलग नाम |
+| मॉडल चयनकर्ता (Opus / Sonnet / Haiku) | Grok की मॉडल सूची (**Grok 4.7** जैसा फ्लैगशिप, पहले के 4.x रिलीज़, **reasoning** और **non-reasoning** वेरिएंट, साथ ही समर्पित इमेज, वीडियो और वॉइस मॉडल) | हाँ — वही विचार, अलग नाम |
 | Claude Code (टर्मिनल में एजेंटिक कोडिंग) | **Grok Build** (xAI का कोडिंग-एजेंट CLI) | करीब — नीचे देखें |
 | Console / API + वर्कबेंच | **xAI API** (`https://api.x.ai/v1`) + xAI console | हाँ — प्रोटोटाइप और की पाने की डेव सतह |
 | Tool use / function calling (API) | **Function calling** (OpenAI-संगत आकार) | हाँ — वही लूप, और यहाँ JSON भी परिचित है |
@@ -37,7 +37,7 @@ xAI पर सटीक मॉडल नाम, वर्शन नंबर, co
 
 ## API एक ड्रॉप-इन है — निर्माताओं के लिए यह सबसे बड़ी बात है
 
-यहाँ वह अंतर है जो डेवलपर्स के लिए सबसे ज़्यादा बदलता है: **xAI API OpenAI की API स्पेसिफ़िकेशन का पालन करता है।** बेस URL `https://api.x.ai/v1` है, इसलिए अगर आपके पास पहले से किसी OpenAI-संगत क्लाइंट से बात करने वाला कोड है, तो माइग्रेट करना अक्सर बस *बेस URL बदलना और की स्वैप करना* है। <VerifyNote lastVerified="2026-07-01" source="https://docs.x.ai/developers/quickstart">xAI अपने API को बेस URL `https://api.x.ai/v1` के साथ OpenAI-संगत दस्तावेज़ करता है; सटीक संगत सतह (कौन-से पैरामीटर और endpoint साफ़ मैप होते हैं) विकसित होती है — xAI के वर्तमान quickstart के विरुद्ध सत्यापित करें।</VerifyNote>
+यहाँ वह अंतर है जो डेवलपर्स के लिए सबसे ज़्यादा बदलता है: **xAI API OpenAI की API स्पेसिफ़िकेशन का पालन करता है।** बेस URL `https://api.x.ai/v1` है, इसलिए अगर आपके पास पहले से किसी OpenAI-संगत क्लाइंट से बात करने वाला कोड है, तो माइग्रेट करना अक्सर बस *बेस URL बदलना और की स्वैप करना* है। <VerifyNote lastVerified="2026-12-06" source="https://docs.grok.com/developers/quickstart">xAI अपने API को बेस URL `https://api.x.ai/v1` के साथ OpenAI-संगत दस्तावेज़ करता है; सटीक संगत सतह (कौन-से पैरामीटर और endpoint साफ़ मैप होते हैं) विकसित होती है — xAI के वर्तमान quickstart के विरुद्ध सत्यापित करें।</VerifyNote>
 
 एक Claude उपयोगकर्ता के लिए यह आत्मसात करने योग्य है, क्योंकि Claude के Messages API का *अपना* आकार है (अपना request/response फ़ॉर्मेट, अपने `tool_use`/`tool_result` ब्लॉक)। Claude से आते हुए, अपनी सजगता इस तरह समायोजित करें:
 
@@ -57,7 +57,7 @@ client = OpenAI(
 )
 
 resp = client.chat.completions.create(
-    model="grok-4.3",                # confirm the current id in xAI docs
+    model="grok-4.7",                # confirm the current id in xAI docs
     messages=[{"role": "user", "content": "Summarize today's top AI headline."}],
 )
 print(resp.choices[0].message.content)`}
@@ -70,7 +70,7 @@ print(resp.choices[0].message.content)`}
 
 ## रीयल-टाइम X + वेब सर्च असली मुख्य बात है
 
-यहीं Grok आपकी Claude आदतों से सबसे ज़्यादा अलग होता है। Grok को xAI द्वारा **X (Twitter) और वेब से जानकारी तक नेटिव, रीयल-टाइम पहुँच** के साथ बनाया गया है, और xAI लाइव सर्च को मॉडल के जवाब देने के तरीके का एक प्रथम-श्रेणी हिस्सा मानता है। <VerifyNote lastVerified="2026-07-01" source="https://x.ai/news/grok-4">xAI Grok को नेटिव tool use और रीयल-टाइम सर्च एकीकरण (X से डेटा सहित) के साथ वर्णित करता है; सटीक retrieval व्यवहार, ताज़गी, और कोई भी प्रति-प्लान सीमाएँ बदलती हैं — xAI के वर्तमान उत्पाद पेजों पर सत्यापित करें।</VerifyNote>
+यहीं Grok आपकी Claude आदतों से सबसे ज़्यादा अलग होता है। Grok को xAI द्वारा **X (Twitter) और वेब से जानकारी तक नेटिव, रीयल-टाइम पहुँच** के साथ बनाया गया है, और xAI लाइव सर्च को मॉडल के जवाब देने के तरीके का एक प्रथम-श्रेणी हिस्सा मानता है। <VerifyNote lastVerified="2026-12-06" source="https://docs.grok.com/developers/tools/overview">xAI Web Search और X Search को function calling के साथ-साथ बिल्ट-इन API टूल के रूप में दस्तावेज़ करता है; सटीक retrieval व्यवहार, ताज़गी, और कोई भी प्रति-प्लान सीमाएँ बदलती हैं — xAI के वर्तमान उत्पाद पेजों पर सत्यापित करें।</VerifyNote>
 
 एक Claude उपयोगकर्ता के लिए, मानसिक बदलाव यह है: Claude के साथ जब आपको *वर्तमान* जानकारी चाहिए, तो आप एक सर्च टूल, एक retrieval पाइपलाइन, या एक कनेक्टर की ओर बढ़ते हैं, और अपने ज्ञान-कटऑफ़ के बारे में ध्यान से सोचते हैं। Grok के साथ, "अभी X पर / वेब पर क्या हो रहा है" एक बिल्ट-इन डिफ़ॉल्ट के करीब है। यह Grok को **लाइव, करंट-इवेंट्स, और सोशल-पल्स** सवालों के लिए एक स्वाभाविक विकल्प बनाता है — और यह बदलता है कि आपको किस पर *अविश्वास* करना चाहिए: लाइव परिणामों को अभी भी वही स्रोत-जाँच अनुशासन चाहिए जो आप किसी भी वेब सामग्री पर लगाते।
 
@@ -84,15 +84,15 @@ print(resp.choices[0].message.content)`}
 
 ## Grok Build Claude Code का xAI उत्तर है
 
-अगर आप **Claude Code** में रहते हैं, तो xAI का **Grok Build** सबसे करीबी सादृश्य है: एक कोडिंग एजेंट जिसे आप टर्मिनल से चलाते हैं, उसी लेन में प्रतिस्पर्धा करते हुए जिसमें Claude Code और OpenAI का Codex CLI। यह एक कोडिंग-ट्यून्ड Grok वेरिएंट और बड़े कोडबेस पर काम करने के लिए एक parallel-subagent दृष्टिकोण के इर्द-गिर्द बना है, बड़े कार्यों को सौंपने के लिए एक लंबे-चलने वाले स्वायत्त मोड के साथ। <VerifyNote lastVerified="2026-07-01" source="https://docs.x.ai/developers/models">xAI ने एक कोडिंग-एजेंट CLI (Grok Build) और एक कोडिंग-ट्यून्ड मॉडल वेरिएंट शिप किया है; उपलब्धता (जैसे कौन-सा सब्सक्रिप्शन टियर), सटीक विशेषता-सेट, और मॉडल id तेज़ी से बदलते हैं — विशिष्टताओं को समय-संवेदनशील मानें और सत्यापित करें।</VerifyNote>
+अगर आप **Claude Code** में रहते हैं, तो xAI का **Grok Build** सबसे करीबी सादृश्य है: एक कोडिंग एजेंट जो उसी लेन में प्रतिस्पर्धा करता है जिसमें Claude Code और OpenAI का Codex CLI हैं। यह आपके टर्मिनल में `grok` कमांड के रूप में चलता है (इंटरैक्टिव, या स्क्रिप्ट और CI के लिए `grok -p` के साथ headless) और एक डेस्कटॉप ऐप, **Agents Window**, के रूप में भी। यह अपने-अपने context वाले subagents शुरू करता है, बैकग्राउंड कार्य चलाता है, और ऊँचे टियर पर Cloud Agents देता है। चुनने के लिए कोई अलग कोडिंग मॉडल नहीं है: xAI कोड के लिए अपने फ्लैगशिप Grok 4.7 की सिफ़ारिश करता है, और Grok Build दूसरे प्रदाताओं के frontier मॉडल भी चला सकता है। <VerifyNote lastVerified="2026-12-06" source="https://docs.grok.com/build/overview">xAI Grok Build को एक टर्मिनल UI (headless मोड वाला `grok` कमांड) और एक डेस्कटॉप Agents Window के रूप में दस्तावेज़ करता है, जो The X Subscription के हिस्से के रूप में बेचा जाता है; प्लान टियर, शामिल मॉडल और विशेषताएँ तेज़ी से बदलती हैं — विशिष्टताओं को समय-संवेदनशील मानें और सत्यापित करें।</VerifyNote>
 
 अवधारणाएँ Claude Code से लगभग एक-से-एक ट्रांसफर होती हैं:
 
 | Claude Code विचार | Grok Build समकक्ष | नोट्स |
 | --- | --- | --- |
 | टर्मिनल से एजेंटिक एडिट | वही — एक CLI कोडिंग एजेंट | मूल लूप (read → plan → edit → run) इस पूरी श्रेणी का साझा आकार है |
-| Subagents / parallel काम | Parallel-subagent आर्किटेक्चर | दोनों बड़े काम को सहायकों में बाँटते हैं; ऑर्केस्ट्रेशन विवरण अलग हैं |
-| लंबे-चलने वाले स्वायत्त कार्य | एक लंबा-चलने वाला "goal पूरा करो" मोड | एक बड़ा इम्प्लीमेंटेशन सौंपें और इसे plan-execute-verify करने दें |
+| Subagents / parallel काम | Subagents (अपने context वाले child sessions) | दोनों बड़े काम को सहायकों में बाँटते हैं; ऑर्केस्ट्रेशन विवरण अलग हैं |
+| बैकग्राउंड और क्लाउड रन | बैकग्राउंड कार्य, साथ ही ऊँचे टियर पर Cloud Agents | एक बड़ा इम्प्लीमेंटेशन सौंपें और उसे आपके बिना चलने दें |
 
 टिकाऊ बिंदु: **एक एजेंटिक कोडिंग CLI चलाने का कौशल पोर्टेबल है।** एक स्पष्ट कार्य लिखना, context को कसा हुआ रखना, diff समीक्षा करना, और checkpoints से स्टीयर करना वही अनुशासन हैं चाहे एजेंट Claude Code हो, Codex हो, या Grok Build। मानसिक मॉडल के लिए [Claude Code क्या है?](/docs/claude-code/what-is-claude-code) देखें, और व्यापक क्षेत्र के लिए [Local Coding Agents](/docs/models/local-coding-agents) देखें।
 
@@ -119,15 +119,15 @@ print(resp.choices[0].message.content)`}
   {front: "Grok ऐप (grok.com / X में)", back: "xAI की उपभोक्ता/असिस्टेंट सतह, X से कसकर बंधी। ≈ Claude.ai।"},
   {front: "xAI API (api.x.ai/v1)", back: "OpenAI-संगत endpoint। बेस URL + की बदलकर OpenAI-संगत कोड माइग्रेट करें। Claude के Messages API से अलग आकार।"},
   {front: "रीयल-टाइम X + वेब सर्च", back: "Grok की बिल्ट-इन लाइव ग्राउंडिंग X/वेब डेटा में। Claude से सबसे बड़ा वास्तविक अंतर — ताज़गी के लिए इसकी ओर बढ़ें, पर फिर भी स्रोत सत्यापित करें।"},
-  {front: "Grok Build", back: "xAI का टर्मिनल कोडिंग एजेंट, parallel subagents और एक लंबे-चलने वाले स्वायत्त मोड के साथ। ≈ Claude Code / OpenAI Codex CLI।"},
-  {front: "Grok वेरिएंट (जैसे Grok 4.3, एक fast वेरिएंट, एक coding वेरिएंट)", back: "Grok का मॉडल पिकर संस्करण। ≈ Opus/Sonnet/Haiku — गहराई, गति, या कोडिंग के लिए चुनें।"},
+  {front: "Grok Build", back: "xAI का कोडिंग एजेंट: `grok` टर्मिनल UI और एक डेस्कटॉप ऐप, subagents और बैकग्राउंड कार्यों के साथ। ≈ Claude Code / OpenAI Codex CLI।"},
+  {front: "Grok मॉडल (जैसे Grok 4.7, reasoning / non-reasoning वेरिएंट)", back: "Grok का मॉडल पिकर संस्करण। ≈ Opus/Sonnet/Haiku — क्षमता, गति और लागत के हिसाब से चुनें।"},
   {front: "Function calling", back: "Grok का tool use, OpenAI-संगत JSON में। Claude tool use जैसा ही declare→call→execute→return लूप — और यहाँ JSON ज़्यादा सीधे ट्रांसफर होता है।"},
 ]} />
 
 <Quiz title="खुद को जाँचें" questions={[
   {q: "आपके पास पहले से किसी OpenAI-संगत क्लाइंट के विरुद्ध लिखी गई एक सेवा है और आप Grok आज़माना चाहते हैं। टिकाऊ, सबसे कम-घर्षण वाला कदम क्या है?", options: ["पहले सब कुछ Claude के Messages API फ़ॉर्मेट में फिर से लिखें", "बेस URL को https://api.x.ai/v1 में बदलें, एक xAI की स्वैप करें, और एक वर्तमान Grok मॉडल id सेट करें", "आप नहीं कर सकते — xAI की एक पूरी तरह मालिकाना API बोली है"], answer: 1, explain: "xAI का API बेस URL https://api.x.ai/v1 के साथ OpenAI-संगत है, इसलिए एक OpenAI-आकार का एकीकरण आमतौर पर बेस URL, की, और मॉडल id बदलकर माइग्रेट होता है। (फिर भी evals फिर चलाएँ — वही wire फ़ॉर्मेट, अलग मॉडल।)"},
   {q: "एक कार्य है 'X पर आज की घोषणा के बारे में लोग क्या कह रहे हैं सारांशित करो।' Grok स्वाभाविक विकल्प क्यों हो सकता है — और कौन-सा अनुशासन फिर भी लागू होता है?", options: ["Grok हमेशा Claude से अधिक सटीक है, तो किसी जाँच की ज़रूरत नहीं", "Grok का नेटिव रीयल-टाइम X/वेब सर्च लाइव/करंट सवालों के अनुकूल है, पर आपको फिर भी स्रोत सत्यापित करने चाहिए और वायरल पोस्ट को दावे मानने चाहिए", "केवल Claude वेब तक पहुँच सकता है, तो यह एक ट्रिक सवाल है"], answer: 1, explain: "रीयल-टाइम X/वेब ग्राउंडिंग ताज़गी के लिए Grok की संरचनात्मक ताकत है। पर लाइव ≠ आधिकारिक — आपके Claude काम से वही स्रोत-जाँच और hallucination अनुशासन अभी भी लागू होता है।"},
-  {q: "आपको Claude Code वर्कफ़्लो पसंद है। Grok Build के बारे में सोचने का सटीक तरीका क्या है?", options: ["एक पूरी तरह अलग पैराडाइम जिसे शून्य से फिर सीखना होगा", "वही एजेंटिक-कोडिंग-CLI श्रेणी — चलाने के कौशल ट्रांसफर होते हैं, केवल ऑर्केस्ट्रेशन विवरण और मॉडल अलग हैं", "बिना टर्मिनल वर्कफ़्लो वाला एक केवल-GUI टूल"], answer: 1, explain: "Grok Build xAI का टर्मिनल कोडिंग एजेंट है (parallel subagents, एक लंबा-चलने वाला मोड), ठीक Claude Code / Codex श्रेणी में। इसे चलाने के अनुशासन — स्पष्ट कार्य, कसा हुआ context, diff समीक्षा — सीधे पोर्ट होते हैं।"},
+  {q: "आपको Claude Code वर्कफ़्लो पसंद है। Grok Build के बारे में सोचने का सटीक तरीका क्या है?", options: ["एक पूरी तरह अलग पैराडाइम जिसे शून्य से फिर सीखना होगा", "वही एजेंटिक-कोडिंग-CLI श्रेणी — चलाने के कौशल ट्रांसफर होते हैं, केवल ऑर्केस्ट्रेशन विवरण और मॉडल अलग हैं", "बिना टर्मिनल वर्कफ़्लो वाला एक केवल-GUI टूल"], answer: 1, explain: "Grok Build xAI का कोडिंग एजेंट है (subagents और बैकग्राउंड कार्यों वाला टर्मिनल UI, साथ में एक डेस्कटॉप ऐप), ठीक Claude Code / Codex श्रेणी में। इसे चलाने के अनुशासन — स्पष्ट कार्य, कसा हुआ context, diff समीक्षा — सीधे पोर्ट होते हैं।"},
 ]} />
 
 <Callout type="takeaways" items={[
@@ -140,11 +140,11 @@ print(resp.choices[0].message.content)`}
 
 ## स्रोत और आगे पढ़ें
 
-- [Models | xAI Docs](https://docs.x.ai/developers/models) — Grok मॉडलों, context windows, और प्राइसिंग की आधिकारिक, वर्तमान सूची।
-- [Quickstart | xAI Docs](https://docs.x.ai/developers/quickstart) — OpenAI-संगत बेस URL और पहली-कॉल सेटअप।
-- [Structured Outputs | xAI Docs](https://docs.x.ai/developers/model-capabilities/text/structured-outputs) — schema-प्रवर्तित आउटपुट समर्थन।
-- [Tools Overview | xAI Docs](https://docs.x.ai/docs/guides/tools/overview) — function calling और नेटिव टूल (वेब/X सर्च, कोड)।
-- [Grok 4 | xAI](https://x.ai/news/grok-4) — फ्लैगशिप मॉडल, नेटिव tool use, और रीयल-टाइम सर्च की xAI की अपनी फ्रेमिंग।
+- [Models | xAI Docs](https://docs.grok.com/developers/models) — Grok मॉडलों, context windows, और प्राइसिंग की आधिकारिक, वर्तमान सूची।
+- [Quickstart | xAI Docs](https://docs.grok.com/developers/quickstart) — OpenAI-संगत बेस URL और पहली-कॉल सेटअप।
+- [Structured Outputs | xAI Docs](https://docs.grok.com/developers/model-capabilities/text/structured-outputs) — schema-प्रवर्तित आउटपुट समर्थन।
+- [Tools Overview | xAI Docs](https://docs.grok.com/developers/tools/overview) — function calling और नेटिव टूल (वेब/X सर्च, कोड)।
+- [Grok 4 | xAI](https://spacexsi.com/news/grok-4) — फ्लैगशिप मॉडल, नेटिव tool use, और रीयल-टाइम सर्च की xAI की अपनी फ्रेमिंग।
 - [API: Frontier Models | xAI](https://x.ai/api) — डेवलपर उत्पाद अवलोकन और पोज़िशनिंग।
 
 ## आगे

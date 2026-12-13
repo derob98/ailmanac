@@ -13,7 +13,7 @@ description: "ガイド付きの MCP 構築で、Claude をあなたのデータ
   "攻撃対象領域を広げずに、おもちゃのツールを本物の機能に置き換える"
 ]} />
 
-<VerifyNote lastVerified="2026-07-23" source="https://modelcontextprotocol.io">
+<VerifyNote lastVerified="2026-12-07" source="https://py.sdk.modelcontextprotocol.io/v2/migration/#fastmcp-renamed-to-mcpserver">
 MCP SDK の API と設定は変化します — 公式の MCP ドキュメントと Claude Code の MCP ドキュメントで確認してください。
 </VerifyNote>
 
@@ -34,9 +34,9 @@ flowchart LR
 `server.py`(Python。TypeScript 版は [MCP スキャフォールド](/docs/templates/mcp-config)にあります):
 
 ```python
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer
 
-mcp = FastMCP("text-tools")
+mcp = MCPServer("text-tools")
 
 @mcp.tool()
 def word_count(text: str) -> int:
@@ -46,6 +46,8 @@ def word_count(text: str) -> int:
 if __name__ == "__main__":
     mcp.run()  # stdio transport
 ```
+
+これは現行（2.x）の Python SDK で、高レベルのサーバークラスは `MCPServer` です。古いチュートリアルは `mcp.server.fastmcp` から `FastMCP` をインポートしていますが、このクラスは SDK 2.0 で名称が変わったため、新規に `pip install mcp` した環境では古いインポートが `ModuleNotFoundError: No module named 'mcp.server.fastmcp'` で失敗します。上記のようにインポートを切り替えるか、v1 のコードを動かし続ける場合は `mcp<2` に固定してください（[移行ガイド](https://py.sdk.modelcontextprotocol.io/v2/migration/#fastmcp-renamed-to-mcpserver)）。
 
 docstring は飾りではありません — モデルが呼び出すかどうかを決めるために読むツールの説明です。docstring があいまいなら、ツールは使われません。
 
