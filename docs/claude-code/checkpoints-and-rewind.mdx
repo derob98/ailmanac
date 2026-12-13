@@ -8,7 +8,7 @@ description: "Undo Claude's edits, roll back a whole session, and compress conte
 
 <Callout type="objectives" items={["Understand what a checkpoint captures — and what it silently does not", "Open the rewind menu two ways and pick the right restore action every time", "Tell 'restore' (undo state) apart from 'summarize' (compress context)", "Know exactly why checkpoints complement Git but never replace it"]} />
 
-<VerifyNote lastVerified="2026-11-29" source="https://code.claude.com/docs/en/checkpointing">
+<VerifyNote lastVerified="2026-12-13" source="https://code.claude.com/docs/en/checkpointing">
 Checkpoint behavior, the rewind menu actions, the snapshot cap and retention change between releases — confirm in the official docs.
 </VerifyNote>
 
@@ -69,9 +69,15 @@ For the whole flow, see [Context Management](/docs/claude-code/context-managemen
 
 If you ran `/clear` earlier in the same Claude Code process, the rewind menu shows an extra entry at the top: `/resume <session-id> (previous session)`. Select it to jump back to the conversation that was active before `/clear`.
 
-<VerifyNote lastVerified="2026-11-29" source="https://code.claude.com/docs/en/checkpointing">
+<VerifyNote lastVerified="2026-12-13" source="https://code.claude.com/docs/en/checkpointing">
 That entry is available only until you exit Claude Code or resume a different session. Once it's gone, run `/resume` and pick the previous session from the list instead.
 </VerifyNote>
+
+## Rewinding in VS Code
+
+The VS Code extension has no rewind menu to type into: hover over a message in the chat panel, click its rewind button, then pick one of four actions.
+
+<Steps items={[{title: "Rewind code to here", body: "Revert file changes to before this message and keep the whole conversation — the same limits as the terminal's code restore apply."}, {title: "Fork session from here", body: "Start a new branch of the conversation at this message and keep the file changes."}, {title: "Fork session and rewind code", body: "Start a new branch of the conversation and revert file changes to before this message."}, {title: "Rewind session to here", body: "Replace this session with a copy that ends before this message, keeping code changes intact. The later messages are not lost: the original session is archived, so open it under Archived sessions to read them. Requires Claude Code v2.1.339 or later with the New Look setting turned on."}]} />
 
 ## Where checkpoints stop — the limits that bite
 
