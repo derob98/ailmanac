@@ -8,7 +8,7 @@ description: "Claude의 편집을 취소하고, 세션 전체를 되돌리고, /
 
 <Callout type="objectives" items={["체크포인트가 무엇을 캡처하는지, 그리고 말없이 캡처하지 않는 것이 무엇인지 이해한다", "되감기 메뉴를 두 가지 방법으로 열고, 매번 알맞은 복원 동작을 고른다", "'restore'(상태 되돌리기)와 'summarize'(컨텍스트 압축)를 구분한다", "체크포인트가 Git을 보완하지만 결코 대체하지 않는 이유를 정확히 안다"]} />
 
-<VerifyNote lastVerified="2026-11-29" source="https://code.claude.com/docs/en/checkpointing">
+<VerifyNote lastVerified="2026-12-13" source="https://code.claude.com/docs/en/checkpointing">
 체크포인트 동작, 되감기 메뉴의 동작, 스냅샷 상한과 보관 기간은 릴리스마다 바뀝니다 — 공식 문서에서 확인하세요.
 </VerifyNote>
 
@@ -69,9 +69,15 @@ description: "Claude의 편집을 취소하고, 세션 전체를 되돌리고, /
 
 같은 Claude Code 프로세스에서 앞서 `/clear`를 실행했다면, 되감기 메뉴 맨 위에 항목이 하나 더 나타납니다: `/resume <session-id> (previous session)`. 이를 선택하면 `/clear` 이전에 활성 상태였던 대화로 돌아갑니다.
 
-<VerifyNote lastVerified="2026-11-29" source="https://code.claude.com/docs/en/checkpointing">
+<VerifyNote lastVerified="2026-12-13" source="https://code.claude.com/docs/en/checkpointing">
 이 항목은 Claude Code를 종료하거나 다른 세션을 재개하기 전까지만 사용할 수 있습니다. 사라진 뒤에는 `/resume`을 실행하고 목록에서 이전 세션을 고르세요.
 </VerifyNote>
+
+## VS Code에서 되감기
+
+VS Code 확장에는 입력해서 여는 되감기 메뉴가 없습니다. 채팅 패널에서 메시지에 마우스를 올리고 되감기 버튼을 클릭한 다음, 네 가지 작업 중 하나를 선택하세요.
+
+<Steps items={[{title: "Rewind code to here", body: "파일 변경을 이 메시지 이전 상태로 되돌리고 대화 전체는 유지합니다. 터미널의 코드 restore와 같은 한계가 적용됩니다."}, {title: "Fork session from here", body: "이 메시지에서 대화의 새 분기를 시작하고 파일 변경은 유지합니다."}, {title: "Fork session and rewind code", body: "대화의 새 분기를 시작하고 파일 변경을 이 메시지 이전 상태로 되돌립니다."}, {title: "Rewind session to here", body: "이 세션을 이 메시지 직전에 끝나는 복사본으로 교체하며, 코드 변경은 그대로 둡니다. 이후 메시지는 사라지지 않습니다. 원래 세션이 보관되므로 Archived sessions에서 열어 읽을 수 있습니다. Claude Code v2.1.339 이상과 New Look 설정 활성화가 필요합니다."}]} />
 
 ## 체크포인트가 멈추는 곳 — 아프게 다가오는 한계
 

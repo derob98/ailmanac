@@ -8,7 +8,7 @@ description: "Claude の編集を取り消し、セッション全体を巻き�
 
 <Callout type="objectives" items={["チェックポイントが何を記録し、何を黙って記録しないのかを理解する", "巻き戻しメニューを2通りの方法で開き、毎回適切な復元アクションを選ぶ", "「restore」（状態を元に戻す）と「summarize」（コンテキストを圧縮する）を区別する", "チェックポイントが Git を補完こそすれ、決して置き換えない理由を正確に知る"]} />
 
-<VerifyNote lastVerified="2026-11-29" source="https://code.claude.com/docs/en/checkpointing">
+<VerifyNote lastVerified="2026-12-13" source="https://code.claude.com/docs/en/checkpointing">
 チェックポイントの挙動、巻き戻しメニューのアクション、スナップショットの上限や保持期間はリリースごとに変わります。公式ドキュメントで確認してください。
 </VerifyNote>
 
@@ -69,9 +69,15 @@ description: "Claude の編集を取り消し、セッション全体を巻き�
 
 同じ Claude Code プロセス内で以前に `/clear` を実行した場合、巻き戻しメニューの先頭に `/resume <session-id> (previous session)` という項目が追加で表示されます。これを選ぶと、`/clear` の前にアクティブだった会話に戻れます。
 
-<VerifyNote lastVerified="2026-11-29" source="https://code.claude.com/docs/en/checkpointing">
+<VerifyNote lastVerified="2026-12-13" source="https://code.claude.com/docs/en/checkpointing">
 この項目は、Claude Code を終了するか別のセッションを再開するまでの間だけ利用できます。消えた後は、`/resume` を実行して一覧から以前のセッションを選んでください。
 </VerifyNote>
+
+## VS Code で巻き戻す
+
+VS Code 拡張機能には、コマンドを入力して開く巻き戻しメニューはありません。チャットパネルのメッセージにマウスを重ね、巻き戻しボタンをクリックしてから、4つのアクションのいずれかを選びます。
+
+<Steps items={[{title: "Rewind code to here", body: "ファイルの変更をこのメッセージより前の状態に戻し、会話全体は残します。ターミナルでのコード restore と同じ制限が適用されます。"}, {title: "Fork session from here", body: "このメッセージから会話の新しいブランチを開始し、ファイルの変更は残します。"}, {title: "Fork session and rewind code", body: "会話の新しいブランチを開始し、ファイルの変更をこのメッセージより前の状態に戻します。"}, {title: "Rewind session to here", body: "このセッションを、このメッセージの直前で終わるコピーに置き換えます。コードの変更はそのまま残ります。後続のメッセージは失われません。元のセッションはアーカイブされるため、Archived sessions から開いて読めます。Claude Code v2.1.339 以降で、New Look 設定をオンにしている必要があります。"}]} />
 
 ## チェックポイントの限界 — 痛い目に遭うポイント
 

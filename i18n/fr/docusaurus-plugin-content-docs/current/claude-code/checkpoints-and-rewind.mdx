@@ -8,7 +8,7 @@ description: "Annulez les modifications de Claude, revenez en arrière sur toute
 
 <Callout type="objectives" items={["Comprendre ce qu'un point de contrôle capture — et ce qu'il ne capture pas, sans le dire", "Ouvrir le menu rewind de deux façons et choisir à chaque fois la bonne action de restauration", "Distinguer « restore » (annuler l'état) de « summarize » (compresser le contexte)", "Savoir exactement pourquoi les points de contrôle complètent Git sans jamais le remplacer"]} />
 
-<VerifyNote lastVerified="2026-11-29" source="https://code.claude.com/docs/en/checkpointing">
+<VerifyNote lastVerified="2026-12-13" source="https://code.claude.com/docs/en/checkpointing">
 Le comportement des points de contrôle, les actions du menu rewind, la limite d'instantanés et la durée de conservation changent d'une version à l'autre — vérifiez dans la documentation officielle.
 </VerifyNote>
 
@@ -69,9 +69,15 @@ Pour tout le déroulé, voir [Gestion du contexte](/docs/claude-code/context-man
 
 Si vous avez exécuté `/clear` plus tôt dans le même processus Claude Code, le menu rewind affiche une entrée supplémentaire en haut : `/resume <session-id> (previous session)`. Sélectionnez-la pour revenir à la conversation active avant `/clear`.
 
-<VerifyNote lastVerified="2026-11-29" source="https://code.claude.com/docs/en/checkpointing">
+<VerifyNote lastVerified="2026-12-13" source="https://code.claude.com/docs/en/checkpointing">
 Cette entrée n'est disponible que jusqu'à ce que vous quittiez Claude Code ou repreniez une autre session. Une fois disparue, exécutez `/resume` et choisissez la session précédente dans la liste.
 </VerifyNote>
+
+## Rembobiner dans VS Code
+
+L'extension VS Code n'a pas de menu rewind dans lequel taper : survolez un message dans le panneau de chat, cliquez sur son bouton de rembobinage, puis choisissez l'une des quatre actions.
+
+<Steps items={[{title: "Rewind code to here", body: "Annule les changements de fichiers jusqu'à l'état précédant ce message et conserve toute la conversation — les mêmes limites que pour la restauration du code dans le terminal s'appliquent."}, {title: "Fork session from here", body: "Démarre une nouvelle branche de la conversation à partir de ce message et conserve les changements de fichiers."}, {title: "Fork session and rewind code", body: "Démarre une nouvelle branche de la conversation et annule les changements de fichiers jusqu'à l'état précédant ce message."}, {title: "Rewind session to here", body: "Remplace cette session par une copie qui s'arrête avant ce message, en gardant les changements de code intacts. Les messages suivants ne sont pas perdus : la session d'origine est archivée, ouvrez-la donc sous Archived sessions pour les lire. Nécessite Claude Code v2.1.339 ou ultérieur avec le réglage New Look activé."}]} />
 
 ## Là où les points de contrôle s'arrêtent — les limites qui font mal
 

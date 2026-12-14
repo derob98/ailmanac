@@ -8,7 +8,7 @@ description: "Änderungen von Claude rückgängig machen, eine ganze Sitzung zur
 
 <Callout type="objectives" items={["Verstehen, was ein Checkpoint erfasst — und was er stillschweigend nicht erfasst", "Das Rewind-Menü auf zwei Wegen öffnen und jedes Mal die richtige Wiederherstellungsaktion wählen", "„Restore“ (Zustand rückgängig machen) von „Summarize“ (Kontext komprimieren) unterscheiden", "Genau wissen, warum Checkpoints Git ergänzen, aber nie ersetzen"]} />
 
-<VerifyNote lastVerified="2026-11-29" source="https://code.claude.com/docs/en/checkpointing">
+<VerifyNote lastVerified="2026-12-13" source="https://code.claude.com/docs/en/checkpointing">
 Das Checkpoint-Verhalten, die Aktionen des Rewind-Menüs, das Snapshot-Limit und die Aufbewahrung ändern sich zwischen Releases — prüfe es in der offiziellen Dokumentation.
 </VerifyNote>
 
@@ -69,9 +69,15 @@ Den gesamten Ablauf findest du unter [Kontext-Management](/docs/claude-code/cont
 
 Wenn du früher im selben Claude-Code-Prozess `/clear` ausgeführt hast, zeigt das Rewind-Menü oben einen zusätzlichen Eintrag: `/resume <session-id> (previous session)`. Wähle ihn aus, um zu der Konversation zurückzuspringen, die vor `/clear` aktiv war.
 
-<VerifyNote lastVerified="2026-11-29" source="https://code.claude.com/docs/en/checkpointing">
+<VerifyNote lastVerified="2026-12-13" source="https://code.claude.com/docs/en/checkpointing">
 Dieser Eintrag ist nur verfügbar, bis du Claude Code beendest oder eine andere Sitzung fortsetzt. Ist er weg, führe stattdessen `/resume` aus und wähle die vorherige Sitzung aus der Liste.
 </VerifyNote>
+
+## Zurückspulen in VS Code
+
+Die VS-Code-Erweiterung hat kein Rewind-Menü, in das du etwas eintippst: Fahre im Chat-Panel mit der Maus über eine Nachricht, klicke auf ihren Rewind-Button und wähle dann eine von vier Aktionen.
+
+<Steps items={[{title: "Rewind code to here", body: "Setzt die Dateiänderungen auf den Stand vor dieser Nachricht zurück und behält die gesamte Konversation — es gelten dieselben Grenzen wie bei der Code-Wiederherstellung im Terminal."}, {title: "Fork session from here", body: "Startet ab dieser Nachricht einen neuen Zweig der Konversation und behält die Dateiänderungen."}, {title: "Fork session and rewind code", body: "Startet einen neuen Zweig der Konversation und setzt die Dateiänderungen auf den Stand vor dieser Nachricht zurück."}, {title: "Rewind session to here", body: "Ersetzt diese Session durch eine Kopie, die vor dieser Nachricht endet; die Codeänderungen bleiben erhalten. Die späteren Nachrichten gehen nicht verloren: Die ursprüngliche Session wird archiviert, öffne sie also unter Archived sessions, um sie zu lesen. Erfordert Claude Code v2.1.339 oder neuer mit aktivierter Einstellung New Look."}]} />
 
 ## Wo Checkpoints enden — die Grenzen, die wehtun
 

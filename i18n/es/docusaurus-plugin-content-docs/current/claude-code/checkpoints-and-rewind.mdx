@@ -8,7 +8,7 @@ description: "Deshaz las ediciones de Claude, revierte una sesión entera y comp
 
 <Callout type="objectives" items={["Entender qué captura un checkpoint — y qué no captura sin avisar", "Abrir el menú de rewind de dos maneras y elegir cada vez la acción de restauración correcta", "Distinguir 'restore' (deshacer el estado) de 'summarize' (comprimir el contexto)", "Saber exactamente por qué los checkpoints complementan a Git pero nunca lo reemplazan"]} />
 
-<VerifyNote lastVerified="2026-11-29" source="https://code.claude.com/docs/en/checkpointing">
+<VerifyNote lastVerified="2026-12-13" source="https://code.claude.com/docs/en/checkpointing">
 El comportamiento de los checkpoints, las acciones del menú de rewind, el límite de snapshots y la retención cambian entre versiones — confírmalo en la documentación oficial.
 </VerifyNote>
 
@@ -69,9 +69,15 @@ Para el flujo completo, consulta [Gestión del contexto](/docs/claude-code/conte
 
 Si ejecutaste `/clear` antes en el mismo proceso de Claude Code, el menú de rewind muestra una entrada extra arriba: `/resume <session-id> (previous session)`. Selecciónala para volver a la conversación que estaba activa antes de `/clear`.
 
-<VerifyNote lastVerified="2026-11-29" source="https://code.claude.com/docs/en/checkpointing">
+<VerifyNote lastVerified="2026-12-13" source="https://code.claude.com/docs/en/checkpointing">
 Esa entrada solo está disponible hasta que salgas de Claude Code o reanudes otra sesión. Una vez que desaparezca, ejecuta `/resume` y elige la sesión anterior de la lista.
 </VerifyNote>
+
+## Rebobinar en VS Code
+
+La extensión de VS Code no tiene un menú de rewind en el que escribir: pasa el cursor sobre un mensaje en el panel de chat, haz clic en su botón de rebobinar y elige una de cuatro acciones.
+
+<Steps items={[{title: "Rewind code to here", body: "Revierte los cambios en archivos al estado anterior a este mensaje y conserva toda la conversación — se aplican los mismos límites que al restaurar código en la terminal."}, {title: "Fork session from here", body: "Inicia una nueva rama de la conversación en este mensaje y conserva los cambios en archivos."}, {title: "Fork session and rewind code", body: "Inicia una nueva rama de la conversación y revierte los cambios en archivos al estado anterior a este mensaje."}, {title: "Rewind session to here", body: "Sustituye esta sesión por una copia que termina antes de este mensaje, dejando intactos los cambios de código. Los mensajes posteriores no se pierden: la sesión original se archiva, así que ábrela en Archived sessions para leerlos. Requiere Claude Code v2.1.339 o posterior con el ajuste New Look activado."}]} />
 
 ## Dónde se detienen los checkpoints — los límites que duelen
 

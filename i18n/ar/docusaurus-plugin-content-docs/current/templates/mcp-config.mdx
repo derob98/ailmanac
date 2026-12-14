@@ -6,7 +6,7 @@ description: "ملف .mcp.json بالإضافة إلى قوالب بدء بسي�
 
 <LevelBadge level="intermediate" />
 
-<VerifyNote lastVerified="2026-11-10" source="https://modelcontextprotocol.io">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io">
 تتطور مفاتيح إعداد MCP وواجهات SDK البرمجية — تحقّق منها مقابل مستندات MCP الرسمية و[مستندات MCP الخاصة بـ Claude Code](https://code.claude.com/docs/en/mcp). كما يتغيّر أيّ خوادم مرجعية لا تزال مدعومة؛ وقد جرى التحقق من المجموعة المؤرشفة أدناه مقابل سجل npm ومستودع [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers).
 </VerifyNote>
 
@@ -56,25 +56,30 @@ description: "ملف .mcp.json بالإضافة إلى قوالب بدء بسي�
 
 ```ts
 import { McpServer } from "@modelcontextprotocol/server";
-import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
-const server = new McpServer({ name: "echo", version: "1.0.0" });
+// serveStdio calls this whenever it needs an instance, so return a fresh server each time.
+function createServer() {
+  const server = new McpServer({ name: "echo", version: "1.0.0" });
 
-server.registerTool(
-  "echo",
-  {
-    description: "Echo back the provided text",
-    inputSchema: z.object({ text: z.string().describe("Text to echo back") }),
-  },
-  async ({ text }) => ({ content: [{ type: "text", text: `You said: ${text}` }] }),
-);
+  server.registerTool(
+    "echo",
+    {
+      description: "Echo back the provided text",
+      inputSchema: z.object({ text: z.string().describe("Text to echo back") }),
+    },
+    async ({ text }) => ({ content: [{ type: "text", text: `You said: ${text}` }] }),
+  );
 
-await server.connect(new StdioServerTransport());
+  return server;
+}
+
+serveStdio(createServer);
 ```
 
 :::note[إعادة تسمية حزمة SDK (MCP TS SDK v2)]
-جرى تقسيم `@modelcontextprotocol/sdk` إلى `@modelcontextprotocol/server` و`@modelcontextprotocol/client` في الإصدار 2. ما زالت حزمة الإصدار 1 تتلقى إصلاحات الأخطاء؛ ينبغي للمشاريع الجديدة استخدام الإصدار 2.
+جرى تقسيم `@modelcontextprotocol/sdk` إلى `@modelcontextprotocol/server` و`@modelcontextprotocol/client` في الإصدار 2. ما زالت حزمة الإصدار 1 تتلقى إصلاحات الأخطاء؛ ينبغي للمشاريع الجديدة استخدام الإصدار 2. في الإصدار 2، قدّم الخدمة عبر stdio باستخدام `serveStdio(createServer)`: فهو يتفاوض على مراجعة البروتوكول مع كل عميل على حدة، بينما الربط الأقدم `server.connect(new StdioServerTransport())` لا يخدم إلا عملاء حقبة 2025.
 :::
 
 ## خادم stdio بسيط (Python)

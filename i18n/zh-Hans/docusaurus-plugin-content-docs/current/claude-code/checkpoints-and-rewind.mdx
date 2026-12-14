@@ -8,7 +8,7 @@ description: "撤销 Claude 的编辑、回滚整个会话，并用 /rewind 压�
 
 <Callout type="objectives" items={["理解检查点会记录什么——以及它悄悄不会记录什么", "用两种方式打开回溯菜单，并每次都选对恢复操作", "区分“恢复”（撤销状态）与“总结”（压缩上下文）", "清楚知道检查点为何是 Git 的补充而绝不是替代"]} />
 
-<VerifyNote lastVerified="2026-11-29" source="https://code.claude.com/docs/en/checkpointing">
+<VerifyNote lastVerified="2026-12-13" source="https://code.claude.com/docs/en/checkpointing">
 检查点的行为、回溯菜单中的操作、快照数量上限和保留时长会随版本变化——请在官方文档中确认。
 </VerifyNote>
 
@@ -69,9 +69,15 @@ description: "撤销 Claude 的编辑、回滚整个会话，并用 /rewind 压�
 
 如果你在同一个 Claude Code 进程中更早运行过 `/clear`，回溯菜单的顶部会多出一项：`/resume <session-id> (previous session)`。选择它即可跳回 `/clear` 之前的那段对话。
 
-<VerifyNote lastVerified="2026-11-29" source="https://code.claude.com/docs/en/checkpointing">
+<VerifyNote lastVerified="2026-12-13" source="https://code.claude.com/docs/en/checkpointing">
 该条目仅在你退出 Claude Code 或恢复另一个会话之前可用。一旦它消失，请改为运行 `/resume`，并从列表中选择之前的会话。
 </VerifyNote>
+
+## 在 VS Code 中回溯
+
+VS Code 扩展没有可供输入命令的回溯菜单：在聊天面板中把鼠标悬停在某条消息上，点击它的回溯按钮，然后从四个操作中选择一个。
+
+<Steps items={[{title: "将代码回溯到此处", body: "把文件改动还原到这条消息之前，并保留整个对话——与终端中的代码恢复有同样的局限。"}, {title: "从此处分叉会话", body: "从这条消息处开启对话的新分支，并保留文件改动。"}, {title: "分叉会话并回溯代码", body: "开启对话的新分支，并把文件改动还原到这条消息之前。"}, {title: "将会话回溯到此处", body: "用一个在这条消息之前结束的副本替换当前会话，代码改动保持不变。之后的消息不会丢失：原会话会被归档，可在 Archived sessions 下打开阅读。需要 Claude Code v2.1.339 或更高版本，并开启 New Look 设置。"}]} />
 
 ## 检查点的边界——会让你栽跟头的局限
 
