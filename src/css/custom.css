@@ -1094,6 +1094,11 @@ html[data-theme='dark'][class*='docusaurus-search-local'] .theme-layout-main mar
     }
     .theme-doc-markdown::before {
       content: "";
+      /* Infima's `.markdown::before { display: table }` clearfix leaks onto
+       * this pseudo-element; a fixed table shrink-wraps to 0px wide, so the
+       * bar never painted. Block lets inset-inline: 0 stretch it edge to
+       * edge. (Fixed = out of flow, so the clearfix had no effect here.) */
+      display: block;
       position: fixed;
       inset-block-start: 0;
       inset-inline: 0;
@@ -1103,12 +1108,16 @@ html[data-theme='dark'][class*='docusaurus-search-local'] .theme-layout-main mar
       z-index: 201;
       transform: scaleX(0);
       transform-origin: left center;
+      /* Same look as the JS fallback bar below (.ailmanac-reading-progress):
+       * one bar, one language, whichever engine draws it. */
       background: linear-gradient(
         90deg,
         var(--ifm-color-primary),
-        var(--ail-violet),
-        var(--ail-accent)
+        var(--ifm-color-primary-lighter)
       );
+      border-start-end-radius: 2px;
+      border-end-end-radius: 2px;
+      box-shadow: 0 0 6px color-mix(in srgb, var(--ifm-color-primary) 50%, transparent);
       pointer-events: none;
       /* Longhands (not the `animation` shorthand): the shorthand would
        * reset animation-timeline back to auto and silently break the
@@ -1121,6 +1130,20 @@ html[data-theme='dark'][class*='docusaurus-search-local'] .theme-layout-main mar
     /* RTL: fill from the right (the reading start) instead of the left. */
     [dir='rtl'] .theme-doc-markdown::before {
       transform-origin: right center;
+      background: linear-gradient(
+        270deg,
+        var(--ifm-color-primary),
+        var(--ifm-color-primary-lighter)
+      );
+    }
+    /* De-duplicate: where this scroll-linked bar runs, the JS-driven
+     * <ReadingProgress> bar used to paint a second 3px bar on the exact
+     * same pixels (measured on the live site: both at z-index 201, both
+     * scaleX-tracking). The scroll timeline runs off the main thread, so
+     * it wins; the JS bar stays as the fallback for engines without
+     * scroll-driven animations and for reduced-motion readers. */
+    .ailmanac-reading-progress {
+      display: none;
     }
   }
 }
@@ -1524,7 +1547,8 @@ html[data-theme='dark'][class*='docusaurus-search-local'] .theme-layout-main mar
   /* Round only the moving tip (inline-end corners in both LTR & RTL). */
   border-start-end-radius: 2px;
   border-end-end-radius: 2px;
-  box-shadow: 0 0 6px rgba(79, 70, 229, 0.5);
+  /* Glow follows the theme's primary (the old fixed indigo rgba ignored dark mode). */
+  box-shadow: 0 0 6px color-mix(in srgb, var(--ifm-color-primary) 50%, transparent);
   will-change: transform;
 }
 [dir='rtl'] .ailmanac-reading-progress__bar {
