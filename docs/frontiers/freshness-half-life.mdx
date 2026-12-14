@@ -7,6 +7,13 @@ keywords: [ai, claude, mental model, freshness, half-life, staleness, verificati
 
 <LevelBadge level="all" />
 
+<Callout type="objectives" items={[
+  "Explain why AI facts rot at different speeds and what a 'freshness half-life' is",
+  "Pick the right move for any fact: cache it, re-check it, or link instead of memorizing",
+  "Sort facts into the four tiers (volatile, fast, slow, durable) and spot 'tier confusion'",
+  "Steal the system AILmanac runs on for your own notes and docs"
+]} />
+
 # The Freshness Half-Life
 
 Here's a lens AILmanac is built around, and the single most useful idea we can hand you about working with AI:
@@ -38,6 +45,14 @@ A model we find useful is to sort AI facts into four decay tiers. The boundaries
 | **Slow** | Months | Which features exist at all, tool and product names, broad capability tiers ("can it see images?") | **Cache, but stamp it.** Keep it in your head, but attach a mental "as of roughly when" and re-verify when the stakes are high. |
 | **Durable** | Years | How transformers predict tokens, why context windows matter, prompting principles, the [Trust Ladder](/docs/frontiers/the-trust-ladder), this very framework | **Cache freely.** These are the foundations worth actually learning. Investing here compounds. |
 
+<Flashcards cards={[
+  {front: "Volatile (hours to days)", back: "Exact prices, rate limits, capacity status, live UI labels. Link, don't memorize: pull the live value from the official source when you need it."},
+  {front: "Fast (weeks)", back: "Which model is best or default for a task, recommended settings, which features are in preview. Re-check before relying on it."},
+  {front: "Slow (months)", back: "Which features exist, tool and product names, broad capability tiers. Cache it, but stamp it with a rough 'as of' date."},
+  {front: "Durable (years)", back: "How transformers predict tokens, why context windows matter, prompting principles. Cache freely: learning these compounds."},
+  {front: "Tier confusion", back: "Treating a volatile fact as if it were durable, such as quoting a per-token price from memory. Fix: handle it a tier lower and link the source."}
+]} />
+
 ### How to read the tiers
 
 The trap is **tier confusion** — treating a volatile fact as if it were durable. "Claude costs $X per million tokens" *feels* like a solid fact, so people cache it. But its half-life is days, not years. The fix isn't to memorize harder; it's to **move it down a tier** in how you handle it: link to the source instead of quoting a number.
@@ -65,6 +80,19 @@ This isn't just theory we're handing you — it's the operating system of the wh
 - **When in doubt, we point at [the official docs](https://platform.claude.com/docs)** instead of copying a value. A link to a maintained source has a much longer half-life than a number pasted into a paragraph.
 
 If you build your own notes, prompts, or internal docs on top of Claude, steal this directly: keep your volatile facts in one stamped, linkable place, and write everything else to outlast them.
+
+<Quiz title="Check yourself" questions={[
+  {q: "A colleague quotes a Claude per-token price from memory in a meeting. Which mistake is this?", options: ["Re-checking a durable fact too often", "Tier confusion: caching a volatile fact that should be linked to its live source", "None: prices are slow-tier facts"], answer: 1, explain: "Exact prices are in the Volatile tier (hours to days). The fix is to link the official source instead of quoting a number."},
+  {q: "Which tier does 'why context windows matter' belong to, and what should you do with it?", options: ["Volatile: never memorize it", "Fast: re-check it weekly", "Durable: cache it freely, it's worth actually learning"], answer: 2, explain: "Foundational ideas like how transformers predict tokens and why context windows matter have a half-life of years."},
+  {q: "According to this page, how should you read a tip that is very confident about a specific number?", options: ["As more trustworthy, because it's precise", "With more suspicion: specificity and freshness are often in tension", "As durable advice"], answer: 1, explain: "'Use the cheapest capable model' is durable. 'Use model X at $Y' is a screenshot of a moment."}
+]} />
+
+<Callout type="takeaways" items={[
+  "Give every AI fact a freshness half-life and handle it by that, not by how important it feels.",
+  "Three moves: cache durable facts, re-check fast ones, and link (never memorize) volatile ones.",
+  "Ask 'what's the half-life of what I just said?' If it's days, point at a source.",
+  "Keep volatile facts in one stamped, linkable place, and write everything else to outlast them."
+]} />
 
 ## Related
 

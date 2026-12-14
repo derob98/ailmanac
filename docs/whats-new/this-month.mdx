@@ -6,7 +6,7 @@ description: "A plain-English digest of recent model, Claude Code and API change
 
 <LevelBadge level="all" />
 
-<VerifyNote lastVerified="2026-12-07" source="https://platform.claude.com/docs/en/release-notes/overview">
+<VerifyNote lastVerified="2026-12-14" source="https://platform.claude.com/docs/en/release-notes/overview">
 This page is a rolling, human-curated digest. For the authoritative, complete list of changes, always see the official Anthropic docs and the Claude Code changelog.
 </VerifyNote>
 
@@ -21,6 +21,8 @@ Entries are added by the community and by an [automated watcher](/docs/contribut
 Each update is tagged by **surface** — 🗣️ Apps (chat/voice/mobile), 🛠️ Claude Code, 🔌 API, 🧠 Models — and answers **"what it means for you."**
 
 ## Recent updates
+
+- 🔌 **API** — **Async tools launched on the Messages API on December 9, 2026 (stable, no beta header): a slow tool no longer freezes the conversation.** Answer a long call — a test run, a build, a deploy — with a `tool_result` whose `status` is `"running"`, declare the new wait tool (`{"type": "wait_20261101", "name": "wait"}`) on the first request, and send the real result as a *late result* minutes later; meanwhile Claude can call your other tools and answer the user. The API keeps no connection or timer, so your loop owns the job and the deadline, and must keep going after `end_turn` while calls still run. Two catches: async results widen the prompt-injection window (Anthropic says to enforce approvals for risky steps in your own code), and they don't mix with Message Batches, compaction on demand or the SDK tool runner. The same day, async tools went to beta in Claude Managed Agents (`async_tools: {"type": "enabled"}`). Full walkthrough with a tested loop: [Async Tools](/docs/api/async-tools).
 
 - 🛠️ **Claude Code** — **Four releases shipped December 1–4, 2026 (v2.1.334 → v2.1.337), and the one that can break a script is the last.** In **v2.1.337** (December 4), `claude -p` and Agent SDK runs now **end with `is_error: true` and exit code 1 when auto mode could not check an action** — set `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` to opt out; the same release added `/plugin install <git address>` (a `git@`, `https://` or `owner/repo` address, usable right away). **v2.1.335** (December 3) added an **`Interrupt` hook event** that says whether a person, another session or the system stopped a turn, `claude mcp add --web` to add a remote MCP server as a claude.ai connector from the terminal (paid plans), and `/claude-api harness-audit`, which looks for agent-harness code written for older models (loop limits, sub-agents, context management, injected reminders, session-start code) and proposes fixes as a diff. **v2.1.334** (December 1) added an Auto-compact window row to `/config` and folder-level `REVIEW.md` support to local `/code-review`. *What it means:* if a CI job or cron runs Claude Code unattended in auto mode, check its exit code handling now — a run that used to "succeed" may now fail loudly (see [auto mode fails closed](/docs/claude-code/auto-mode-fails-closed)). And note the `REVIEW.md` line conflicts with the `/code-review` docs page, which still says the local command doesn't read that file — our new guide to [Claude Code Review](/docs/claude-code/code-review) explains both reviewers and how to write a `REVIEW.md` that actually gets honored. <VerifyNote lastVerified="2026-12-07" source="https://code.claude.com/docs/en/changelog">Release dates and wording from the official Claude Code changelog, entries 2.1.334–2.1.337.</VerifyNote>
 

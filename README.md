@@ -7,7 +7,7 @@
 [English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [Español](./README.es.md) · [Italiano](./README.it.md)
 
 <!-- stats:start -->
-**347 pages** · **317 interactive lessons** · **12 languages** · **16 pages re-verified in the last 30 days**
+**348 pages** · **320 interactive lessons** · **12 languages** · **17 pages re-verified in the last 30 days**
 <!-- stats:end -->
 
 <p>
