@@ -23,6 +23,10 @@ This is the field guide for someone who thinks in Claude: **what's confirmed**, 
 Model ID, context, output, cutoff, pricing, endpoints, and feature support are from OpenAI's developer model page, read September 14, 2026. Safety facts are from the [GPT-6 Astra system card](https://deploymentsafety.openai.com/gpt-6-astra). Independent benchmarks are from [Artificial Analysis](https://artificialanalysis.ai/articles/benchmarking-gpt-6-astra) (September 9, 2026). Rollout dates from press coverage of OpenAI's September 3–4 announcements. Claude numbers link to [Current Models & Pricing](/docs/whats-new/models-and-pricing); do not quote a Claude price from this page.
 </VerifyNote>
 
+:::note[Newer version]
+OpenAI has since shipped GPT-6.2 Astra (November 17) and **GPT-6.3 Astra** (December 11, 2026). For the current model, with Persistent mode, audio/video input and the migration changes, see [GPT-6.3 Astra: the field guide](/docs/models/gpt-6-3-astra-persistent-mode).
+:::
+
 ## The one-paragraph version
 
 GPT-6 Astra (`gpt-6-astra`) is OpenAI's new flagship: **1,050,000-token context**, **128,000 max output**, **April 30, 2026 knowledge cutoff**, **$10 input / $50 output per MTok**, available via Chat Completions, Responses, and Batch. It is the same list price as Claude Fable 5.1 and matches Fable 5.1's score on the two Artificial Analysis headline indices while using far fewer output tokens. It is also the first OpenAI model classified **Critical** for cybersecurity under the Preparedness Framework, ships with exploit-development capability gated behind a vetted-access program, and uses a **recurrent depth** technique that OpenAI's own system card says lowers chain-of-thought monitorability versus GPT-5.6 Sol. Those last two facts are not footnotes; they're the reason your security and compliance reviewers will have questions.
