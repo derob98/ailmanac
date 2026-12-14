@@ -24,7 +24,7 @@ keywords: [MCP, Model Context Protocol, local MCP server, Claude local tools, Cl
 
 قدّمت Anthropic بروتوكول MCP وجعلته مفتوح المصدر، ومنذ اليوم الأول جاء مصحوبًا بـ **دعم خادم MCP المحلي** كي يتمكن Claude من الاتصال بالأنظمة الداخلية ومجموعات البيانات التي تعمل على جهازك الخاص.
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io/">
 أرقام التبنّي، وتاريخ مراجعة المواصفات، والحوكمة (الجهة المشرفة على MCP)، والقائمة الدقيقة للعملاء الذين يدعمون MCP تتغير باستمرار. عامل أي رقم محدد على أنه قابل للتقادم وتأكّد منه في <a href="https://modelcontextprotocol.io/">modelcontextprotocol.io</a> وإعلان Anthropic. أما الحقائق الثابتة — أن MCP معيار مفتوح، عميل ↔ خادم، وأن الخوادم يمكن أن تعمل محليًا، وأنه مُتبنّى على نطاق واسع عبر العملاء — فهي مستقرة.
 </VerifyNote>
 
@@ -71,7 +71,7 @@ keywords: [MCP, Model Context Protocol, local MCP server, Claude local tools, Cl
 أسرع طريق هو أمر `claude mcp add` في Claude Code، الذي يسجّل خادمًا سيُشغّله العميل عبر stdio. الشكل العام هو اسم، ثم الأمر الذي يبدأ الخادم.
 
 <Steps items={[
-  {title: "اختر خادمًا تثق به", body: "ابدأ بخادم مرجعي رسمي (مثل خادم نظام الملفات) كي يكون السلوك معروفًا. تحتفظ Anthropic بمجموعة من خوادم MCP المرجعية التي يمكنك تشغيلها محليًا — نظام الملفات، وgit، والذاكرة، وfetch، والمزيد."},
+  {title: "اختر خادمًا تثق به", body: "ابدأ بخادم مرجعي رسمي (مثل خادم نظام الملفات) كي يكون السلوك معروفًا. تتولى المجموعة التوجيهية لـ MCP (steering group) صيانة مجموعة صغيرة من خوادم MCP المرجعية التي يمكنك تشغيلها محليًا — نظام الملفات، وgit، والذاكرة، وfetch، وtime، وبضعة خوادم أخرى."},
   {title: "سجّله لدى العميل", body: "استخدم `claude mcp add <name> -- <command...>`. الجزء الذي يلي `--` هو تحديدًا الأمر الذي سيشغّله Claude Code لبدء الخادم كعملية فرعية محلية؛ ويتحدث إليه عبر stdio."},
   {title: "تأكّد من تحميله", body: "شغّل `claude mcp list` لرؤية الخوادم المسجّلة، ثم ابدأ جلسة واسأل Claude عن الأدوات التي أصبحت لديه الآن. يجب أن تظهر أدوات الخادم كقدرات قابلة للاستدعاء."},
   {title: "استخدمه في مهمة", body: "أعطِ Claude هدفًا يحتاج إلى القدرة الجديدة (\"اقرأ الملفات ضمن ./notes ولخّصها\"). يستدعي Claude أدوات الخادم؛ ويحدث العمل محليًا."},
@@ -94,40 +94,47 @@ keywords: [MCP, Model Context Protocol, local MCP server, Claude local tools, Cl
 }
 ```
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io/">
 الأوامر الفرعية الدقيقة لـ `claude mcp`، ونطاقات الإعداد، وموقع ملف الإعداد، والأسماء الدقيقة لحزم الخوادم المرجعية كلها تتطوّر. تأكّد من الصيغة الحالية في <a href="/docs/claude-code/mcp">دليل Claude Code MCP</a> ومستودع الخوادم المرجعية قبل الاعتماد على راية أو اسم حزمة محدد.
 </VerifyNote>
 
 ## ابنِ خادم MCP صغيرًا
 
-الخادم هو مجرد برنامج يستخدم إحدى حِزم SDK الخاصة بـ MCP، ويعلن عن أداة، ويبدأ نقل stdio. إليك الفكرة كاملة بلغة TypeScript — أداة واحدة تجمع رقمين (بدّل الجسم بـ "شغّل سكربتي"، "استعلم من قاعدة بياناتي"، "استدعِ نموذجي المحلي"):
+الخادم هو مجرد برنامج يستخدم إحدى حِزم SDK الخاصة بـ MCP، ويعلن عن أداة، ويقدّمها عبر stdio. إليك الفكرة كاملة بلغة TypeScript باستخدام SDK v2 (`@modelcontextprotocol/server`) — أداة واحدة تجمع رقمين (بدّل الجسم بـ "شغّل سكربتي"، "استعلم من قاعدة بياناتي"، "استدعِ نموذجي المحلي"):
 
 ```bash
-npm install @modelcontextprotocol/sdk zod
+npm install @modelcontextprotocol/server zod
 ```
 
 ```ts
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
-const server = new McpServer({ name: "my-local-tools", version: "0.1.0" });
+// serveStdio may build more than one instance, so return a fresh server each call.
+function createServer() {
+  const server = new McpServer({ name: "my-local-tools", version: "0.1.0" });
 
-// Declare ONE tool. Inputs are typed; the body runs locally with your privileges.
-server.registerTool(
-  "add",
-  {
-    description: "Add two numbers",
-    inputSchema: { a: z.number(), b: z.number() },
-  },
-  async ({ a, b }) => ({
-    content: [{ type: "text", text: String(a + b) }],
-  }),
-);
+  // Declare ONE tool. Inputs are typed; the body runs locally with your privileges.
+  server.registerTool(
+    "add",
+    {
+      description: "Add two numbers",
+      inputSchema: z.object({ a: z.number(), b: z.number() }),
+    },
+    async ({ a, b }) => ({
+      content: [{ type: "text", text: String(a + b) }],
+    }),
+  );
+
+  return server;
+}
 
 // Talk to the client over stdio — this is what makes it a LOCAL server.
-await server.connect(new StdioServerTransport());
+serveStdio(createServer);
 ```
+
+يتفاوض `serveStdio` على مراجعة البروتوكول مع كل عميل، لذا يستجيب الخادم للعملاء الحاليين (2026-07-28) والأقدم معًا. ما زال نمط v1 ‏`server.connect(new StdioServerTransport())` يُترجَم دون أخطاء، لكن الخادم الموصول بهذه الطريقة لا يخدم سوى عملاء جيل 2025. ترجم الشيفرة إلى JavaScript أولًا (`npx tsc`)، ثم وجّه Claude إلى الملف الناتج.
 
 سجّله لدى Claude تمامًا مثل أي خادم stdio آخر — وجّه أمر التشغيل نحو ملفك:
 

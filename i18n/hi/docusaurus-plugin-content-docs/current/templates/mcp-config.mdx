@@ -6,7 +6,7 @@ description: ".mcp.json के साथ-साथ न्यूनतम stdio �
 
 <LevelBadge level="intermediate" />
 
-<VerifyNote lastVerified="2026-11-10" source="https://modelcontextprotocol.io">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io">
 MCP कॉन्फ़िग keys और SDK API बदलते रहते हैं — आधिकारिक MCP दस्तावेज़ और [Claude Code MCP दस्तावेज़](https://code.claude.com/docs/en/mcp) के विरुद्ध पुष्टि करें। कौन-से रेफ़रेंस सर्वर अब भी मेंटेन किए जा रहे हैं, यह भी बदलता रहता है; नीचे दिए गए आर्काइव्ड सेट को npm रजिस्ट्री और [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) से मिलाकर जाँचा गया है।
 </VerifyNote>
 
@@ -56,25 +56,30 @@ MCP कॉन्फ़िग keys और SDK API बदलते रहते �
 
 ```ts
 import { McpServer } from "@modelcontextprotocol/server";
-import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
-const server = new McpServer({ name: "echo", version: "1.0.0" });
+// serveStdio calls this whenever it needs an instance, so return a fresh server each time.
+function createServer() {
+  const server = new McpServer({ name: "echo", version: "1.0.0" });
 
-server.registerTool(
-  "echo",
-  {
-    description: "Echo back the provided text",
-    inputSchema: z.object({ text: z.string().describe("Text to echo back") }),
-  },
-  async ({ text }) => ({ content: [{ type: "text", text: `You said: ${text}` }] }),
-);
+  server.registerTool(
+    "echo",
+    {
+      description: "Echo back the provided text",
+      inputSchema: z.object({ text: z.string().describe("Text to echo back") }),
+    },
+    async ({ text }) => ({ content: [{ type: "text", text: `You said: ${text}` }] }),
+  );
 
-await server.connect(new StdioServerTransport());
+  return server;
+}
+
+serveStdio(createServer);
 ```
 
 :::note[SDK पैकेज का नाम बदला (MCP TS SDK v2)]
-v2 में `@modelcontextprotocol/sdk` को `@modelcontextprotocol/server` और `@modelcontextprotocol/client` में बाँट दिया गया। v1 पैकेज को अब भी बग फ़िक्स मिलते हैं; नए प्रोजेक्ट को v2 इस्तेमाल करना चाहिए।
+v2 में `@modelcontextprotocol/sdk` को `@modelcontextprotocol/server` और `@modelcontextprotocol/client` में बाँट दिया गया। v1 पैकेज को अब भी बग फ़िक्स मिलते हैं; नए प्रोजेक्ट को v2 इस्तेमाल करना चाहिए। v2 में stdio पर सर्व करने के लिए `serveStdio(createServer)` इस्तेमाल करें: यह हर क्लाइंट के साथ प्रोटोकॉल रिविज़न तय करता है, जबकि पुराना `server.connect(new StdioServerTransport())` तरीका केवल 2025 के दौर के क्लाइंट्स को सर्व करता है।
 :::
 
 ## न्यूनतम stdio सर्वर (Python)

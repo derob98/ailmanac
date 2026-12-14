@@ -6,7 +6,7 @@ description: ".mcp.json に加えて、最小構成の stdio・リモートサ�
 
 <LevelBadge level="intermediate" />
 
-<VerifyNote lastVerified="2026-11-10" source="https://modelcontextprotocol.io">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io">
 MCP の設定キーと SDK の API は進化します。公式の MCP ドキュメントと [Claude Code の MCP ドキュメント](https://code.claude.com/docs/en/mcp)で確認してください。どのリファレンスサーバーがまだメンテナンスされているかも変わります。以下のアーカイブ済みの一覧は、npm レジストリと [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) で確認したものです。
 </VerifyNote>
 
@@ -56,25 +56,30 @@ MCP の設定キーと SDK の API は進化します。公式の MCP ドキュ�
 
 ```ts
 import { McpServer } from "@modelcontextprotocol/server";
-import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
-const server = new McpServer({ name: "echo", version: "1.0.0" });
+// serveStdio calls this whenever it needs an instance, so return a fresh server each time.
+function createServer() {
+  const server = new McpServer({ name: "echo", version: "1.0.0" });
 
-server.registerTool(
-  "echo",
-  {
-    description: "Echo back the provided text",
-    inputSchema: z.object({ text: z.string().describe("Text to echo back") }),
-  },
-  async ({ text }) => ({ content: [{ type: "text", text: `You said: ${text}` }] }),
-);
+  server.registerTool(
+    "echo",
+    {
+      description: "Echo back the provided text",
+      inputSchema: z.object({ text: z.string().describe("Text to echo back") }),
+    },
+    async ({ text }) => ({ content: [{ type: "text", text: `You said: ${text}` }] }),
+  );
 
-await server.connect(new StdioServerTransport());
+  return server;
+}
+
+serveStdio(createServer);
 ```
 
 :::note[SDK パッケージ名の変更（MCP TS SDK v2）]
-`@modelcontextprotocol/sdk` は v2 で `@modelcontextprotocol/server` と `@modelcontextprotocol/client` に分割されました。v1 パッケージにもバグ修正は入りますが、新規プロジェクトでは v2 を使ってください。
+`@modelcontextprotocol/sdk` は v2 で `@modelcontextprotocol/server` と `@modelcontextprotocol/client` に分割されました。v1 パッケージにもバグ修正は入りますが、新規プロジェクトでは v2 を使ってください。v2 で stdio 経由で提供する場合は `serveStdio(createServer)` を使います。クライアントごとにプロトコルのリビジョンをネゴシエートします。一方、以前の `server.connect(new StdioServerTransport())` という接続方法では、2025 年世代のクライアントにしか対応できません。
 :::
 
 ## 最小の stdio サーバー（Python）

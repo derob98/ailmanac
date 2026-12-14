@@ -24,7 +24,7 @@ keywords: [MCP, Model Context Protocol, local MCP server, Claude local tools, Cl
 
 Anthropic ने MCP को पेश किया और ओपन-सोर्स किया, और पहले ही दिन से यह **लोकल MCP सर्वर सपोर्ट** के साथ आया ताकि Claude आपकी अपनी मशीन पर चल रहे आंतरिक सिस्टमों और डेटासेट्स से जुड़ सके।
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io/">
 अपनाने के आंकड़े, स्पेक संशोधन की तारीख, गवर्नेंस (MCP का प्रबंधन), और MCP का समर्थन करने वाले क्लाइंट्स की सटीक सूची अक्सर बदलती रहती है। किसी भी विशिष्ट आंकड़े को नाशवान मानें और <a href="https://modelcontextprotocol.io/">modelcontextprotocol.io</a> तथा Anthropic की घोषणा पर पुष्टि करें। टिकाऊ तथ्य — MCP एक ओपन स्टैंडर्ड है, क्लाइंट ↔ सर्वर, सर्वर लोकली चल सकते हैं, क्लाइंट्स में व्यापक रूप से अपनाया गया — स्थिर हैं।
 </VerifyNote>
 
@@ -71,7 +71,7 @@ Anthropic ने MCP को पेश किया और ओपन-सोर्
 सबसे तेज रास्ता Claude Code का `claude mcp add` कमांड है, जो एक सर्वर रजिस्टर करता है जिसे क्लाइंट stdio पर लॉन्च करेगा। सामान्य आकार एक नाम है, फिर वह कमांड जो सर्वर को शुरू करता है।
 
 <Steps items={[
-  {title: "एक ऐसा सर्वर चुनें जिस पर आप भरोसा करते हैं", body: "एक आधिकारिक रेफरेंस सर्वर (जैसे फाइलसिस्टम सर्वर) से शुरू करें ताकि व्यवहार ज्ञात हो। Anthropic रेफरेंस MCP सर्वरों का एक संग्रह बनाए रखता है जिन्हें आप लोकली चला सकते हैं — filesystem, git, memory, fetch, और अधिक।"},
+  {title: "एक ऐसा सर्वर चुनें जिस पर आप भरोसा करते हैं", body: "एक आधिकारिक रेफरेंस सर्वर (जैसे फाइलसिस्टम सर्वर) से शुरू करें ताकि व्यवहार ज्ञात हो। MCP स्टीयरिंग ग्रुप रेफरेंस MCP सर्वरों का एक छोटा सेट मेंटेन करता है जिन्हें आप लोकली चला सकते हैं — filesystem, git, memory, fetch, time, और कुछ अन्य।"},
   {title: "इसे क्लाइंट के साथ रजिस्टर करें", body: "`claude mcp add <name> -- <command...>` का उपयोग करें। `--` के बाद का हिस्सा बिल्कुल वही कमांड है जिसे Claude Code सर्वर को एक लोकल सबप्रोसेस के रूप में लॉन्च करने के लिए चलाएगा; यह उससे stdio पर बात करता है।"},
   {title: "पुष्टि करें कि यह लोड हुआ", body: "रजिस्टर किए गए सर्वर देखने के लिए `claude mcp list` चलाएं, फिर एक सेशन शुरू करें और Claude से पूछें कि अब उसके पास कौन से टूल्स हैं। सर्वर के टूल्स कॉल करने योग्य क्षमताओं के रूप में दिखाई देने चाहिए।"},
   {title: "इसे एक टास्क में इस्तेमाल करें", body: "Claude को एक लक्ष्य दें जिसके लिए नई क्षमता की जरूरत हो (\"./notes के अंदर की फाइलें पढ़ो और उनका सारांश दो\")। Claude सर्वर के टूल्स कॉल करता है; काम लोकली होता है।"},
@@ -94,40 +94,47 @@ Anthropic ने MCP को पेश किया और ओपन-सोर्
 }
 ```
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io/">
 सटीक `claude mcp` सबकमांड, कॉन्फिगरेशन स्कोप, कॉन्फिग-फाइल स्थान, और रेफरेंस सर्वरों के सटीक पैकेज नाम विकसित होते रहते हैं। किसी विशिष्ट फ्लैग या पैकेज नाम पर निर्भर होने से पहले <a href="/docs/claude-code/mcp">Claude Code MCP गाइड</a> और रेफरेंस-सर्वर रेपो में मौजूदा सिंटैक्स की पुष्टि करें।
 </VerifyNote>
 
 ## एक छोटा MCP सर्वर बनाएं
 
-एक सर्वर बस एक प्रोग्राम है जो एक MCP SDK का उपयोग करता है, एक टूल घोषित करता है, और एक stdio ट्रांसपोर्ट शुरू करता है। पूरा विचार यहाँ TypeScript में है — एक टूल जो दो संख्याओं को जोड़ता है (बॉडी को "मेरी स्क्रिप्ट चलाओ", "मेरा DB क्वेरी करो", "मेरे लोकल मॉडल को कॉल करो" से बदल दें):
+एक सर्वर बस एक प्रोग्राम है जो एक MCP SDK का उपयोग करता है, एक टूल घोषित करता है, और उसे stdio पर सर्व करता है। पूरा विचार यहाँ v2 SDK (`@modelcontextprotocol/server`) के साथ TypeScript में है — एक टूल जो दो संख्याओं को जोड़ता है (बॉडी को "मेरी स्क्रिप्ट चलाओ", "मेरा DB क्वेरी करो", "मेरे लोकल मॉडल को कॉल करो" से बदल दें):
 
 ```bash
-npm install @modelcontextprotocol/sdk zod
+npm install @modelcontextprotocol/server zod
 ```
 
 ```ts
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
-const server = new McpServer({ name: "my-local-tools", version: "0.1.0" });
+// serveStdio may build more than one instance, so return a fresh server each call.
+function createServer() {
+  const server = new McpServer({ name: "my-local-tools", version: "0.1.0" });
 
-// Declare ONE tool. Inputs are typed; the body runs locally with your privileges.
-server.registerTool(
-  "add",
-  {
-    description: "Add two numbers",
-    inputSchema: { a: z.number(), b: z.number() },
-  },
-  async ({ a, b }) => ({
-    content: [{ type: "text", text: String(a + b) }],
-  }),
-);
+  // Declare ONE tool. Inputs are typed; the body runs locally with your privileges.
+  server.registerTool(
+    "add",
+    {
+      description: "Add two numbers",
+      inputSchema: z.object({ a: z.number(), b: z.number() }),
+    },
+    async ({ a, b }) => ({
+      content: [{ type: "text", text: String(a + b) }],
+    }),
+  );
+
+  return server;
+}
 
 // Talk to the client over stdio — this is what makes it a LOCAL server.
-await server.connect(new StdioServerTransport());
+serveStdio(createServer);
 ```
+
+`serveStdio` हर क्लाइंट के साथ प्रोटोकॉल रिविज़न तय करता है, इसलिए सर्वर मौजूदा (2026-07-28) और पुराने, दोनों क्लाइंट्स को जवाब देता है। v1 वाला पैटर्न `server.connect(new StdioServerTransport())` अब भी कंपाइल होता है, लेकिन इस तरह जोड़ा गया सर्वर केवल 2025 के दौर के क्लाइंट्स को सर्व करता है। पहले JavaScript में कंपाइल करें (`npx tsc`), फिर Claude को बनी हुई फाइल की ओर इंगित करें।
 
 इसे किसी भी अन्य stdio सर्वर की तरह ही Claude के साथ रजिस्टर करें — लॉन्च कमांड को अपनी फाइल की ओर इंगित करें:
 

@@ -6,7 +6,7 @@ description: ".mcp.json 以及最小化的 stdio 和远程服务器起步模板�
 
 <LevelBadge level="intermediate" />
 
-<VerifyNote lastVerified="2026-11-10" source="https://modelcontextprotocol.io">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io">
 MCP 配置键和 SDK API 会不断演进 —— 请对照官方 MCP 文档和 [Claude Code MCP 文档](https://code.claude.com/docs/en/mcp)进行确认。哪些参考服务器仍在维护也会变化；下文列出的已归档服务器已对照 npm 注册表和 [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) 核实。
 </VerifyNote>
 
@@ -56,25 +56,30 @@ MCP 配置键和 SDK API 会不断演进 —— 请对照官方 MCP 文档和 [C
 
 ```ts
 import { McpServer } from "@modelcontextprotocol/server";
-import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
-const server = new McpServer({ name: "echo", version: "1.0.0" });
+// serveStdio calls this whenever it needs an instance, so return a fresh server each time.
+function createServer() {
+  const server = new McpServer({ name: "echo", version: "1.0.0" });
 
-server.registerTool(
-  "echo",
-  {
-    description: "Echo back the provided text",
-    inputSchema: z.object({ text: z.string().describe("Text to echo back") }),
-  },
-  async ({ text }) => ({ content: [{ type: "text", text: `You said: ${text}` }] }),
-);
+  server.registerTool(
+    "echo",
+    {
+      description: "Echo back the provided text",
+      inputSchema: z.object({ text: z.string().describe("Text to echo back") }),
+    },
+    async ({ text }) => ({ content: [{ type: "text", text: `You said: ${text}` }] }),
+  );
 
-await server.connect(new StdioServerTransport());
+  return server;
+}
+
+serveStdio(createServer);
 ```
 
 :::note[SDK 包重命名（MCP TS SDK v2）]
-在 v2 中，`@modelcontextprotocol/sdk` 被拆分为 `@modelcontextprotocol/server` 和 `@modelcontextprotocol/client`。v1 包仍会获得缺陷修复；新项目应使用 v2。
+在 v2 中，`@modelcontextprotocol/sdk` 被拆分为 `@modelcontextprotocol/server` 和 `@modelcontextprotocol/client`。v1 包仍会获得缺陷修复；新项目应使用 v2。在 v2 中，请使用 `serveStdio(createServer)` 通过 stdio 提供服务：它会针对每个客户端协商协议修订版本，而旧的 `server.connect(new StdioServerTransport())` 接法只能服务 2025 年代的客户端。
 :::
 
 ## 最小化 stdio 服务器（Python）

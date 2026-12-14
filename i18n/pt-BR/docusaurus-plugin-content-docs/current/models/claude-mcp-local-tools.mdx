@@ -24,7 +24,7 @@ Você quer que o Claude seja o **cérebro** e a sua máquina forneça as **mãos
 
 A Anthropic introduziu e abriu o código do MCP, e desde o primeiro dia ele veio com **suporte a servidor MCP local** para que o Claude pudesse se conectar a sistemas internos e conjuntos de dados rodando na sua própria máquina.
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io/">
 Números de adoção, a data de revisão da spec, a governança (a tutela do MCP) e o elenco exato de clientes que suportam MCP mudam com frequência. Trate qualquer número específico como perecível e confirme em <a href="https://modelcontextprotocol.io/">modelcontextprotocol.io</a> e no anúncio da Anthropic. Os fatos duráveis — o MCP é um padrão aberto, cliente ↔ servidor, servidores podem rodar localmente, amplamente adotado entre clientes — são estáveis.
 </VerifyNote>
 
@@ -71,7 +71,7 @@ O modelo nunca toca no seu disco diretamente — ele pede ao servidor local, e o
 O caminho mais rápido é o comando `claude mcp add` do Claude Code, que registra um servidor que o cliente iniciará por stdio. O formato geral é um nome, depois o comando que inicia o servidor.
 
 <Steps items={[
-  {title: "Escolha um servidor que você confia", body: "Comece com um servidor de referência oficial (ex.: o servidor de filesystem) para que o comportamento seja conhecido. A Anthropic mantém uma coleção de servidores MCP de referência que você pode rodar localmente — filesystem, git, memory, fetch e mais."},
+  {title: "Escolha um servidor que você confia", body: "Comece com um servidor de referência oficial (ex.: o servidor de filesystem) para que o comportamento seja conhecido. O grupo de direção (steering group) do MCP mantém um pequeno conjunto de servidores MCP de referência que você pode rodar localmente — filesystem, git, memory, fetch, time e mais alguns."},
   {title: "Registre-o no cliente", body: "Use `claude mcp add <name> -- <command...>`. A parte depois de `--` é exatamente o comando que o Claude Code vai rodar para iniciar o servidor como subprocesso local; ele fala com ele por stdio."},
   {title: "Confirme que carregou", body: "Rode `claude mcp list` para ver os servidores registrados, depois inicie uma sessão e pergunte ao Claude quais ferramentas ele tem agora. As ferramentas do servidor devem aparecer como capacidades chamáveis."},
   {title: "Use-o em uma tarefa", body: "Dê ao Claude um objetivo que precise da nova capacidade (\"leia os arquivos em ./notes e resuma-os\"). O Claude chama as ferramentas do servidor; o trabalho acontece localmente."},
@@ -94,40 +94,47 @@ Se você preferir editar a config diretamente, um servidor stdio é declarado pe
 }
 ```
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io/">
 Os subcomandos exatos de `claude mcp`, os escopos de configuração, a localização do arquivo de config e os nomes precisos dos pacotes dos servidores de referência evoluem. Confirme a sintaxe atual no <a href="/docs/claude-code/mcp">guia de MCP do Claude Code</a> e no repositório de servidores de referência antes de depender de uma flag ou nome de pacote específico.
 </VerifyNote>
 
 ## Construa um pequeno servidor MCP
 
-Um servidor é apenas um programa que usa um SDK do MCP, declara uma ferramenta e inicia um transporte stdio. Aqui está a ideia inteira em TypeScript — uma ferramenta que soma dois números (troque o corpo por "rode meu script", "consulte meu BD", "chame meu modelo local"):
+Um servidor é apenas um programa que usa um SDK do MCP, declara uma ferramenta e a serve por stdio. Aqui está a ideia inteira em TypeScript com o SDK v2 (`@modelcontextprotocol/server`) — uma ferramenta que soma dois números (troque o corpo por "rode meu script", "consulte meu BD", "chame meu modelo local"):
 
 ```bash
-npm install @modelcontextprotocol/sdk zod
+npm install @modelcontextprotocol/server zod
 ```
 
 ```ts
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
-const server = new McpServer({ name: "my-local-tools", version: "0.1.0" });
+// serveStdio may build more than one instance, so return a fresh server each call.
+function createServer() {
+  const server = new McpServer({ name: "my-local-tools", version: "0.1.0" });
 
-// Declare ONE tool. Inputs are typed; the body runs locally with your privileges.
-server.registerTool(
-  "add",
-  {
-    description: "Add two numbers",
-    inputSchema: { a: z.number(), b: z.number() },
-  },
-  async ({ a, b }) => ({
-    content: [{ type: "text", text: String(a + b) }],
-  }),
-);
+  // Declare ONE tool. Inputs are typed; the body runs locally with your privileges.
+  server.registerTool(
+    "add",
+    {
+      description: "Add two numbers",
+      inputSchema: z.object({ a: z.number(), b: z.number() }),
+    },
+    async ({ a, b }) => ({
+      content: [{ type: "text", text: String(a + b) }],
+    }),
+  );
+
+  return server;
+}
 
 // Talk to the client over stdio — this is what makes it a LOCAL server.
-await server.connect(new StdioServerTransport());
+serveStdio(createServer);
 ```
+
+O `serveStdio` negocia a revisão do protocolo com cada cliente, então o servidor atende tanto os clientes atuais (2026-07-28) quanto os mais antigos. O padrão da v1, `server.connect(new StdioServerTransport())`, ainda compila, mas um servidor ligado dessa forma só atende clientes da era 2025. Primeiro compile para JavaScript (`npx tsc`) e depois aponte o Claude para o arquivo gerado.
 
 Registre-o no Claude exatamente como qualquer outro servidor stdio — aponte o comando de inicialização para o seu arquivo:
 
