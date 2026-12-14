@@ -24,7 +24,7 @@ keywords: [MCP, Model Context Protocol, local MCP server, Claude local tools, Cl
 
 Anthropic は MCP を導入してオープンソース化し、初日から **ローカル MCP サーバーのサポート** を備えて出荷しました。これにより Claude は、自分のマシン上で動く内部システムやデータセットに接続できます。
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io/">
 導入数、仕様の改訂日、ガバナンス（MCP のスチュワードシップ）、そして MCP をサポートするクライアントの正確な顔ぶれは頻繁に変わります。具体的な数値はすべて生もの（陳腐化しやすいもの）として扱い、<a href="https://modelcontextprotocol.io/">modelcontextprotocol.io</a> と Anthropic の発表で確認してください。変わりにくい事実 — MCP はオープンな標準であり、クライアント ↔ サーバー、サーバーはローカルで動かせる、多くのクライアントで広く採用されている — は安定しています。
 </VerifyNote>
 
@@ -71,7 +71,7 @@ MCP サーバーは、クライアントに対して 3 種類のものを公開�
 最速の経路は Claude Code の `claude mcp add` コマンドです。これは、クライアントが stdio 経由で起動するサーバーを登録します。一般的な形は、名前、その後にサーバーを起動するコマンドです。
 
 <Steps items={[
-  {title: "信頼できるサーバーを選ぶ", body: "公式のリファレンスサーバー（例：filesystem サーバー）から始めて、挙動が分かっている状態にします。Anthropic は、ローカルで動かせるリファレンス MCP サーバーのコレクションを保守しています — filesystem、git、memory、fetch など。"},
+  {title: "信頼できるサーバーを選ぶ", body: "公式のリファレンスサーバー（例：filesystem サーバー）から始めて、挙動が分かっている状態にします。MCP のステアリンググループが、ローカルで実行できる少数のリファレンス MCP サーバーを保守しています — filesystem、git、memory、fetch、time など数種類です。"},
   {title: "クライアントに登録する", body: "`claude mcp add <name> -- <command...>` を使います。`--` の後の部分は、Claude Code がサーバーをローカルのサブプロセスとして起動するために実行する、まさにそのコマンドです。それと stdio 経由でやり取りします。"},
   {title: "読み込まれたことを確認する", body: "`claude mcp list` を実行して登録済みのサーバーを確認し、セッションを開始して Claude にどんなツールが使えるようになったか尋ねます。サーバーのツールが呼び出し可能な能力として現れるはずです。"},
   {title: "タスクで使う", body: "新しい能力を必要とするゴールを Claude に与えます（「./notes 配下のファイルを読んで要約して」）。Claude はサーバーのツールを呼び、作業はローカルで起こります。"},
@@ -94,40 +94,47 @@ MCP サーバーは、クライアントに対して 3 種類のものを公開�
 }
 ```
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io/">
 正確な `claude mcp` のサブコマンド、設定スコープ、設定ファイルの場所、リファレンスサーバーの正確なパッケージ名は進化します。特定のフラグやパッケージ名に依存する前に、現在の構文を <a href="/docs/claude-code/mcp">Claude Code MCP ガイド</a> とリファレンスサーバーのリポジトリで確認してください。
 </VerifyNote>
 
 ## 小さな MCP サーバーを構築する
 
-サーバーとは、MCP SDK を使い、ツールを宣言し、stdio トランスポートを開始するだけのプログラムです。アイデア全体を TypeScript で示します — 2 つの数値を足す 1 つのツール（本体を「自分のスクリプトを実行」「自分の DB に問い合わせ」「自分のローカルモデルを呼び出す」に差し替えてください）。
+サーバーとは、MCP SDK を使い、ツールを宣言し、それを stdio で提供するだけのプログラムです。v2 SDK（`@modelcontextprotocol/server`）を使った TypeScript で全体像を示します — 2 つの数値を足す 1 つのツールです（本体を「自分のスクリプトを実行」「自分の DB に問い合わせ」「自分のローカルモデルを呼び出す」に差し替えてください）。
 
 ```bash
-npm install @modelcontextprotocol/sdk zod
+npm install @modelcontextprotocol/server zod
 ```
 
 ```ts
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
-const server = new McpServer({ name: "my-local-tools", version: "0.1.0" });
+// serveStdio may build more than one instance, so return a fresh server each call.
+function createServer() {
+  const server = new McpServer({ name: "my-local-tools", version: "0.1.0" });
 
-// Declare ONE tool. Inputs are typed; the body runs locally with your privileges.
-server.registerTool(
-  "add",
-  {
-    description: "Add two numbers",
-    inputSchema: { a: z.number(), b: z.number() },
-  },
-  async ({ a, b }) => ({
-    content: [{ type: "text", text: String(a + b) }],
-  }),
-);
+  // Declare ONE tool. Inputs are typed; the body runs locally with your privileges.
+  server.registerTool(
+    "add",
+    {
+      description: "Add two numbers",
+      inputSchema: z.object({ a: z.number(), b: z.number() }),
+    },
+    async ({ a, b }) => ({
+      content: [{ type: "text", text: String(a + b) }],
+    }),
+  );
+
+  return server;
+}
 
 // Talk to the client over stdio — this is what makes it a LOCAL server.
-await server.connect(new StdioServerTransport());
+serveStdio(createServer);
 ```
+
+`serveStdio` はクライアントごとにプロトコルのリビジョンをネゴシエートするため、サーバーは現行（2026-07-28）のクライアントにも古いクライアントにも応答します。v1 のパターン `server.connect(new StdioServerTransport())` は今もコンパイルできますが、その方法で接続したサーバーは 2025 年世代のクライアントにしか対応しません。まず JavaScript にコンパイルし（`npx tsc`）、ビルドされたファイルを Claude に指定してください。
 
 他のどんな stdio サーバーともまったく同じように Claude に登録します — 起動コマンドを自分のファイルに向けるだけです。
 

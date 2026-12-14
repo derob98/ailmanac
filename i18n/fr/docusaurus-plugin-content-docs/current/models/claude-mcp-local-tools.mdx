@@ -24,7 +24,7 @@ Vous voulez que Claude soit le **cerveau** et que votre machine fournisse les **
 
 Anthropic a introduit MCP et l'a rendu open source, et dès le premier jour il est livré avec la **prise en charge des serveurs MCP locaux** pour que Claude puisse se connecter à des systèmes internes et à des jeux de données qui s'exécutent sur votre propre machine.
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io/">
 Les chiffres d'adoption, la date de révision de la spécification, la gouvernance (l'intendance de MCP) et la liste exacte des clients qui prennent en charge MCP changent fréquemment. Considérez tout chiffre précis comme périssable et confirmez-le sur <a href="https://modelcontextprotocol.io/">modelcontextprotocol.io</a> et dans l'annonce d'Anthropic. Les faits durables — MCP est un standard ouvert, client ↔ serveur, les serveurs peuvent s'exécuter localement, largement adopté par de nombreux clients — sont stables.
 </VerifyNote>
 
@@ -71,7 +71,7 @@ Le modèle ne touche jamais directement votre disque — il demande au serveur l
 Le chemin le plus rapide est la commande `claude mcp add` de Claude Code, qui enregistre un serveur que le client lancera via stdio. La forme générale est un nom, puis la commande qui démarre le serveur.
 
 <Steps items={[
-  {title: "Choisissez un serveur en qui vous avez confiance", body: "Commencez par un serveur de référence officiel (p. ex. le serveur de système de fichiers) pour que le comportement soit connu. Anthropic maintient une collection de serveurs MCP de référence que vous pouvez exécuter localement — système de fichiers, git, mémoire, fetch, et plus encore."},
+  {title: "Choisissez un serveur en qui vous avez confiance", body: "Commencez par un serveur de référence officiel (p. ex. le serveur de système de fichiers) pour que le comportement soit connu. Le groupe de pilotage (steering group) de MCP maintient un petit ensemble de serveurs MCP de référence que vous pouvez exécuter en local — filesystem, git, memory, fetch, time et quelques autres."},
   {title: "Enregistrez-le auprès du client", body: "Utilisez `claude mcp add <name> -- <command...>`. La partie après `--` est exactement la commande que Claude Code exécutera pour lancer le serveur en tant que sous-processus local ; il lui parle via stdio."},
   {title: "Confirmez qu'il est chargé", body: "Exécutez `claude mcp list` pour voir les serveurs enregistrés, puis démarrez une session et demandez à Claude quels outils il possède désormais. Les outils du serveur devraient apparaître comme des capacités appelables."},
   {title: "Utilisez-le dans une tâche", body: "Donnez à Claude un objectif qui nécessite la nouvelle capacité (\"lis les fichiers sous ./notes et résume-les\"). Claude appelle les outils du serveur ; le travail se fait localement."},
@@ -94,40 +94,47 @@ Si vous préférez modifier la configuration directement, un serveur stdio est d
 }
 ```
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io/">
 Les sous-commandes exactes de `claude mcp`, les portées de configuration, l'emplacement du fichier de configuration et les noms précis des paquets des serveurs de référence évoluent. Confirmez la syntaxe actuelle dans le <a href="/docs/claude-code/mcp">guide MCP de Claude Code</a> et dans le dépôt des serveurs de référence avant de vous fier à un drapeau ou à un nom de paquet précis.
 </VerifyNote>
 
 ## Construire un petit serveur MCP
 
-Un serveur n'est qu'un programme qui utilise un SDK MCP, déclare un outil et démarre un transport stdio. Voici toute l'idée en TypeScript — un outil qui additionne deux nombres (remplacez le corps par « exécute mon script », « interroge ma BD », « appelle mon modèle local ») :
+Un serveur n'est qu'un programme qui utilise un SDK MCP, déclare un outil et le sert via stdio. Voici toute l'idée en TypeScript avec le SDK v2 (`@modelcontextprotocol/server`) — un outil qui additionne deux nombres (remplacez le corps par « exécute mon script », « interroge ma BD », « appelle mon modèle local ») :
 
 ```bash
-npm install @modelcontextprotocol/sdk zod
+npm install @modelcontextprotocol/server zod
 ```
 
 ```ts
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
-const server = new McpServer({ name: "my-local-tools", version: "0.1.0" });
+// serveStdio may build more than one instance, so return a fresh server each call.
+function createServer() {
+  const server = new McpServer({ name: "my-local-tools", version: "0.1.0" });
 
-// Declare ONE tool. Inputs are typed; the body runs locally with your privileges.
-server.registerTool(
-  "add",
-  {
-    description: "Add two numbers",
-    inputSchema: { a: z.number(), b: z.number() },
-  },
-  async ({ a, b }) => ({
-    content: [{ type: "text", text: String(a + b) }],
-  }),
-);
+  // Declare ONE tool. Inputs are typed; the body runs locally with your privileges.
+  server.registerTool(
+    "add",
+    {
+      description: "Add two numbers",
+      inputSchema: z.object({ a: z.number(), b: z.number() }),
+    },
+    async ({ a, b }) => ({
+      content: [{ type: "text", text: String(a + b) }],
+    }),
+  );
+
+  return server;
+}
 
 // Talk to the client over stdio — this is what makes it a LOCAL server.
-await server.connect(new StdioServerTransport());
+serveStdio(createServer);
 ```
+
+`serveStdio` négocie la révision du protocole avec chaque client, de sorte que le serveur répond aussi bien aux clients actuels (2026-07-28) qu'aux plus anciens. Le modèle v1 `server.connect(new StdioServerTransport())` compile toujours, mais un serveur câblé ainsi ne sert que les clients de la génération 2025. Compilez d'abord en JavaScript (`npx tsc`), puis pointez Claude vers le fichier généré.
 
 Enregistrez-le auprès de Claude exactement comme n'importe quel autre serveur stdio — pointez la commande de lancement vers votre fichier :
 

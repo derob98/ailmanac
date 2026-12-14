@@ -24,7 +24,7 @@ Quieres que Claude sea el **cerebro** y que tu máquina aporte las **manos** —
 
 Anthropic introdujo y liberó MCP como código abierto, y desde el primer día venía con **soporte para servidores MCP locales** para que Claude pudiera conectarse a sistemas internos y conjuntos de datos que se ejecutan en tu propia máquina.
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io/">
 Las cifras de adopción, la fecha de revisión de la especificación, la gobernanza (la administración de MCP) y la lista exacta de clientes que soportan MCP cambian con frecuencia. Trata cualquier cifra concreta como perecedera y confírmala en <a href="https://modelcontextprotocol.io/">modelcontextprotocol.io</a> y en el anuncio de Anthropic. Los hechos duraderos — MCP es un estándar abierto, cliente ↔ servidor, los servidores pueden ejecutarse localmente, ampliamente adoptado entre clientes — son estables.
 </VerifyNote>
 
@@ -71,7 +71,7 @@ El modelo nunca toca tu disco directamente — le pide al servidor local, y el s
 La vía más rápida es el comando `claude mcp add` de Claude Code, que registra un servidor que el cliente lanzará por stdio. La forma general es un nombre, seguido del comando que arranca el servidor.
 
 <Steps items={[
-  {title: "Elige un servidor en el que confíes", body: "Empieza con un servidor de referencia oficial (por ejemplo, el servidor de sistema de archivos) para que el comportamiento sea conocido. Anthropic mantiene una colección de servidores MCP de referencia que puedes ejecutar localmente — filesystem, git, memory, fetch y más."},
+  {title: "Elige un servidor en el que confíes", body: "Empieza con un servidor de referencia oficial (por ejemplo, el servidor de sistema de archivos) para que el comportamiento sea conocido. El grupo directivo (steering group) de MCP mantiene un pequeño conjunto de servidores MCP de referencia que puedes ejecutar localmente — filesystem, git, memory, fetch, time y algunos más."},
   {title: "Regístralo con el cliente", body: "Usa `claude mcp add <name> -- <command...>`. La parte después de `--` es exactamente el comando que Claude Code ejecutará para lanzar el servidor como un subproceso local; le habla por stdio."},
   {title: "Confirma que se cargó", body: "Ejecuta `claude mcp list` para ver los servidores registrados, luego inicia una sesión y pregúntale a Claude qué herramientas tiene ahora. Las herramientas del servidor deberían aparecer como capacidades invocables."},
   {title: "Úsalo en una tarea", body: "Dale a Claude un objetivo que necesite la nueva capacidad (\"lee los archivos bajo ./notes y resúmelos\"). Claude llama a las herramientas del servidor; el trabajo ocurre localmente."},
@@ -94,40 +94,47 @@ Si prefieres editar la configuración directamente, un servidor stdio se declara
 }
 ```
 
-<VerifyNote lastVerified="2026-06-28" source="https://modelcontextprotocol.io/">
+<VerifyNote lastVerified="2026-12-08" source="https://modelcontextprotocol.io/">
 Los subcomandos exactos de `claude mcp`, los ámbitos de configuración, la ubicación del archivo de configuración y los nombres precisos de los paquetes de los servidores de referencia evolucionan. Confirma la sintaxis actual en la <a href="/docs/claude-code/mcp">guía de MCP de Claude Code</a> y en el repositorio de servidores de referencia antes de depender de un flag o nombre de paquete concreto.
 </VerifyNote>
 
 ## Construye un servidor MCP minúsculo
 
-Un servidor es simplemente un programa que usa un SDK de MCP, declara una herramienta e inicia un transporte stdio. Aquí está la idea completa en TypeScript — una herramienta que suma dos números (cambia el cuerpo por "ejecuta mi script", "consulta mi BD", "llama a mi modelo local"):
+Un servidor es simplemente un programa que usa un SDK de MCP, declara una herramienta y la sirve por stdio. Aquí está la idea completa en TypeScript con el SDK v2 (`@modelcontextprotocol/server`) — una herramienta que suma dos números (cambia el cuerpo por "ejecuta mi script", "consulta mi BD", "llama a mi modelo local"):
 
 ```bash
-npm install @modelcontextprotocol/sdk zod
+npm install @modelcontextprotocol/server zod
 ```
 
 ```ts
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
-const server = new McpServer({ name: "my-local-tools", version: "0.1.0" });
+// serveStdio may build more than one instance, so return a fresh server each call.
+function createServer() {
+  const server = new McpServer({ name: "my-local-tools", version: "0.1.0" });
 
-// Declare ONE tool. Inputs are typed; the body runs locally with your privileges.
-server.registerTool(
-  "add",
-  {
-    description: "Add two numbers",
-    inputSchema: { a: z.number(), b: z.number() },
-  },
-  async ({ a, b }) => ({
-    content: [{ type: "text", text: String(a + b) }],
-  }),
-);
+  // Declare ONE tool. Inputs are typed; the body runs locally with your privileges.
+  server.registerTool(
+    "add",
+    {
+      description: "Add two numbers",
+      inputSchema: z.object({ a: z.number(), b: z.number() }),
+    },
+    async ({ a, b }) => ({
+      content: [{ type: "text", text: String(a + b) }],
+    }),
+  );
+
+  return server;
+}
 
 // Talk to the client over stdio — this is what makes it a LOCAL server.
-await server.connect(new StdioServerTransport());
+serveStdio(createServer);
 ```
+
+`serveStdio` negocia la revisión del protocolo con cada cliente, de modo que el servidor responde tanto a los clientes actuales (2026-07-28) como a los más antiguos. El patrón v1 `server.connect(new StdioServerTransport())` sigue compilando, pero un servidor conectado así solo atiende a clientes de la época de 2025. Compila primero a JavaScript (`npx tsc`) y luego apunta Claude al archivo generado.
 
 Regístralo con Claude exactamente igual que cualquier otro servidor stdio — apunta el comando de lanzamiento a tu archivo:
 
