@@ -22,7 +22,7 @@ import Head from '@docusaurus/Head';
 import {translate} from '@docusaurus/Translate';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {useDoc} from '@docusaurus/plugin-content-docs/client';
-import {CheckIcon, ClipboardIcon, LinkIcon, ShareIcon} from '@site/src/components/icons';
+import {CheckIcon, ClipboardIcon, CrossIcon, ExternalIcon, LinkIcon, ShareIcon} from '@site/src/components/icons';
 import styles from './styles.module.css';
 
 /**
@@ -181,7 +181,10 @@ export function CopyMarkdown(): ReactNode {
         onClick={copy}
         onPointerEnter={load}
         onFocus={load}>
-        {state === 'done' ? <CheckIcon className={styles.icon} /> : <ClipboardIcon className={styles.icon} />}
+        {/* Keyed by state, so each change remounts the glyph and replays its pop-in. */}
+        <span key={state} className={styles.glyph}>
+          {state === 'done' ? <CheckIcon className={styles.icon} /> : state === 'error' ? <CrossIcon className={styles.icon} /> : <ClipboardIcon className={styles.icon} />}
+        </span>
         <span>{label}</span>
       </button>
       {/* Offered only when the text did load: then the clipboard is what failed. */}
@@ -269,13 +272,16 @@ export function ShareRow(): ReactNode {
                 {id: 'pageActions.shareOn', message: 'Share on {network} (opens in a new tab)', description: 'Page actions: accessible name of a share link'},
                 {network: network.name},
               )}>
-              {network.name}
+              <span>{network.name}</span>
+              <ExternalIcon className={`${styles.icon} ${styles.external}`} />
             </a>
           </li>
         ))}
         <li>
           <button type="button" className={styles.action} data-state={linkState} onClick={copyLink}>
-            {linkState === 'done' ? <CheckIcon className={styles.icon} /> : <LinkIcon className={styles.icon} />}
+            <span key={linkState} className={styles.glyph}>
+              {linkState === 'done' ? <CheckIcon className={styles.icon} /> : linkState === 'error' ? <CrossIcon className={styles.icon} /> : <LinkIcon className={styles.icon} />}
+            </span>
             <span>{linkLabel}</span>
           </button>
         </li>

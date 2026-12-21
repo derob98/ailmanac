@@ -105,8 +105,35 @@
   border-color: var(--ifm-color-danger);
 }
 
+.action[data-state='error'] .icon {
+  color: var(--ifm-color-danger);
+}
+
 .action[aria-busy='true'] {
   cursor: progress;
+}
+
+/* Wrapper the state glyph remounts in (keyed by state in index.tsx). */
+.glyph {
+  display: inline-flex;
+  flex: none;
+}
+
+/* New-tab cue on the share links: smaller and quieter than the label, so it
+   reads as a footnote to the name, not a second icon. */
+.external {
+  inline-size: 14px;
+  block-size: 14px;
+  margin-inline-start: -2px;
+  color: var(--ifm-color-emphasis-600);
+}
+
+.action:hover .external {
+  color: currentColor;
+}
+
+[dir='rtl'] .external {
+  transform: scaleX(-1);
 }
 
 .icon {
@@ -145,6 +172,53 @@
       background-color 150ms ease,
       border-color 150ms ease,
       color 150ms ease;
+  }
+
+  /* A result lands: the tick (or cross) pops in where the old glyph was.
+     Only on done/error, so nothing moves on page load or on reset. */
+  .action[data-state='done'] .glyph,
+  .action[data-state='error'] .glyph {
+    animation: glyphIn 220ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  }
+
+  /* Still fetching after 200ms: the clipboard breathes until the copy lands. */
+  .action[aria-busy='true'] .glyph {
+    animation: glyphBusy 700ms ease-in-out infinite alternate;
+  }
+
+  /* The arrow leans out toward where the link goes. */
+  .external {
+    transition:
+      transform 200ms ease,
+      color 150ms ease;
+  }
+
+  .action:hover .external {
+    transform: translate(2px, -2px);
+  }
+
+  [dir='rtl'] .action:hover .external {
+    transform: scaleX(-1) translate(2px, -2px);
+  }
+}
+
+@keyframes glyphIn {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes glyphBusy {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.4;
   }
 }
 

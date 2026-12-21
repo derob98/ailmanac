@@ -416,3 +416,17 @@ export function ShareIcon({className}: IconProps): ReactNode {
     </svg>
   );
 }
+
+/**
+ * Arrow leaving a corner — "opens in a new tab". Points up and toward the
+ * inline-end. DIRECTIONAL: the consuming stylesheet mirrors it under
+ * [dir='rtl'].
+ */
+export function ExternalIcon({className}: IconProps): ReactNode {
+  return (
+    <svg {...base} className={className}>
+      <path d="M7.4 16.6l9-9" {...stroke} />
+      <path d="M9.4 7.4h7v7" {...stroke} />
+    </svg>
+  );
+}
