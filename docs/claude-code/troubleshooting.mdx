@@ -8,7 +8,7 @@ description: "Symptom-to-fix for hangs, high memory, broken search, compaction t
 
 <Callout type="objectives" items={["Route any Claude Code problem to its fix in one step, using a symptom table", "Run the two diagnostic commands that solve most setup issues before you debug anything by hand", "Isolate whether a plugin, MCP server, or hook is the real cause", "Fix the four classic runtime failures: high memory, hangs, compaction thrashing, and search finding nothing", "Collect the right evidence before filing a bug report"]} />
 
-<VerifyNote lastVerified="2026-07-17" source="https://code.claude.com/docs/en/troubleshooting">
+<VerifyNote lastVerified="2026-12-21" source="https://code.claude.com/docs/en/troubleshooting">
 Commands, flags, and environment variables on this page are verified against the official Claude Code troubleshooting docs. Diagnostics change between releases — confirm there before relying on an exact flag.
 </VerifyNote>
 
@@ -84,12 +84,14 @@ Once you know it's a customization, bisect: re-enable them in groups until the p
 
 Claude Code works with most environments but can consume real resources on large codebases. Work through these in order — they're sorted cheapest-first.
 
-<Steps items={[{title: "Compact regularly", body: "Run /compact to shrink the context. A bloated context window is the single most common cause of a heavy session. See /docs/claude-code/context-management."}, {title: "Restart between major tasks", body: "Close and restart Claude Code when you switch to unrelated work, instead of letting one process accumulate an afternoon of state."}, {title: "Hide large build directories", body: "Add build output, caches, and vendored dependencies to .gitignore so they never enter a search or a read in the first place."}, {title: "Rule out your customizations", body: "Restart with claude --safe-mode. If usage drops, a plugin, MCP server, or hook is the source — bisect from there."}, {title: "If memory is still high, capture evidence", body: "Run /heapdump to write a JavaScript heap snapshot plus a memory breakdown to ~/Desktop (or your home directory on Linux without a Desktop folder)."}]} />
+<Steps items={[{title: "Compact regularly", body: "Run /compact to shrink the context. A bloated context window is the single most common cause of a heavy session. See /docs/claude-code/context-management."}, {title: "Restart between major tasks", body: "Close and restart Claude Code when you switch to unrelated work, instead of letting one process accumulate an afternoon of state."}, {title: "Hide large build directories", body: "Add build output, caches, and vendored dependencies to .gitignore so they never enter a search or a read in the first place."}, {title: "Rule out your customizations", body: "Restart with claude --safe-mode. If usage drops, a plugin, MCP server, or hook is the source — bisect from there."}, {title: "If memory is still high, capture evidence", body: "Run /heapdump to write a JavaScript heap snapshot plus a memory breakdown to ~/Desktop (or your home directory on Linux without a Desktop folder). It is hidden from the command menu, so type the full name."}]} />
+
+If a session's heap passes 2.5GB, Claude Code shows a critical memory usage warning. The fix is to restart and run `claude --continue`, which resumes the conversation in a fresh process; outside fullscreen rendering, `/compact` frees memory too. The warning clears once usage drops back below 2.5GB.
 
 The `/heapdump` breakdown reports resident set size, JS heap, array buffers, and unaccounted native memory. That split is the useful part: it tells you whether growth is in JavaScript objects or down in native code. To inspect what's holding memory alive, open the `.heapsnapshot` file in Chrome DevTools under **Memory → Load**.
 
-<VerifyNote lastVerified="2026-07-17" source="https://code.claude.com/docs/en/troubleshooting">
-`/heapdump` writes to `~/Desktop`, falling back to the home directory on Linux systems without a Desktop folder. Attach both files when reporting a memory issue.
+<VerifyNote lastVerified="2026-12-21" source="https://code.claude.com/docs/en/troubleshooting">
+`/heapdump` writes `<session-id>.heapsnapshot` and `<session-id>-diagnostics.json` to `~/Desktop`, falling back to the home directory on Linux systems without a Desktop folder. When reporting a memory issue, attach **only** the `-diagnostics.json` file: the `.heapsnapshot` contains every string in the process, including your full conversation and credentials, so never post it to a public issue.
 </VerifyNote>
 
 ## Hangs and freezes
@@ -117,6 +119,7 @@ The cause is almost always one oversized thing being read whole. Pick the fix th
 | One huge file is the problem | Ask Claude to read a line range or a single function instead of the whole file |
 | The context has a large output you no longer need | `/compact` with a focus that drops it |
 | The big read is genuinely necessary | Move it to a [subagent](/docs/claude-code/subagents) so it burns a separate context window |
+| `/autocompact` shows `auto (400k tokens)` on a 1M-context model | Run `/autocompact 1M` to raise the auto-compact window, then resend your prompt |
 | The earlier conversation no longer matters | `/clear` |
 
 <PromptCard title="Compact with a focus that drops the bloat">{`/compact keep only the plan and the diff`}</PromptCard>
@@ -152,15 +155,15 @@ That sets `terminal.integrated.gpuAcceleration` to `"off"`. You can set it by ha
 
 A Markdown table over 200 rows renders its first 200 followed by a `… N more rows not shown` line. This is a **display cap only** — the full table is still in the conversation, and `/copy` copies every row. For a table too large to read in a terminal at all, ask Claude to write it to a file.
 
-<VerifyNote lastVerified="2026-07-17" source="https://code.claude.com/docs/en/troubleshooting">
+<VerifyNote lastVerified="2026-12-21" source="https://code.claude.com/docs/en/troubleshooting">
 The 200-row display cap arrived in Claude Code v2.1.208. Before that, every row was rendered, so resuming a session containing a very large table could stall while it re-rendered.
 </VerifyNote>
 
 ## Filing a good bug report
 
-If nothing here fits, report it — but bring evidence. A report that says "it's slow" gets nowhere; one with a heap snapshot and a `--safe-mode` result gets fixed.
+If nothing here fits, report it — but bring evidence. A report that says "it's slow" gets nowhere; one with a `/heapdump` breakdown and a `--safe-mode` result gets fixed.
 
-<Steps items={[{title: "Run /doctor and /mcp", body: "Capture what the checkup says and which MCP servers are actually loaded. Half of reported bugs are answered here."}, {title: "Record whether --safe-mode changes anything", body: "This single fact tells a maintainer whether to look at Claude Code or at your customizations. It is the most valuable line in your report."}, {title: "Attach artifacts for resource issues", body: "For memory problems, attach both files written by /heapdump — the snapshot and the breakdown."}, {title: "Send it", body: "Use /feedback inside Claude Code to report directly to Anthropic, or check github.com/anthropics/claude-code for a known issue first."}]} />
+<Steps items={[{title: "Run /doctor and /mcp", body: "Capture what the checkup says and which MCP servers are actually loaded. Half of reported bugs are answered here."}, {title: "Record whether --safe-mode changes anything", body: "This single fact tells a maintainer whether to look at Claude Code or at your customizations. It is the most valuable line in your report."}, {title: "Attach artifacts for resource issues", body: "For memory problems, attach only the -diagnostics.json file written by /heapdump. Keep the .heapsnapshot private: it holds your full conversation and any credentials in memory."}, {title: "Send it", body: "Use /feedback inside Claude Code to report directly to Anthropic, or check github.com/anthropics/claude-code for a known issue first."}]} />
 
 <Callout type="takeaways" items={["Run /doctor (alias /checkup) first — from your shell as claude doctor if the session won't start. It diagnoses installation, settings, extensions, and context usage, and can apply fixes.", "claude --safe-mode disables all customizations at once. Whether the problem survives it is the single most informative fact you can gather.", "High memory: /compact, restart between tasks, .gitignore build dirs, then --safe-mode, then /heapdump for evidence.", "A hang is not a lost conversation — Ctrl+C, then restart the terminal, then claude --resume in the same directory.", "Autocompact thrashing means one oversized read refills the window. Read in chunks, /compact with a focus, or delegate the read to a subagent.", "Search finding nothing usually means the bundled ripgrep can't run: install your platform's ripgrep AND set USE_BUILTIN_RIPGREP=0. On WSL it's a filesystem-boundary penalty instead — and claude doctor still reports Search as OK."]} />
 
