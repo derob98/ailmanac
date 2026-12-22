@@ -27,6 +27,10 @@ Launch date, the "1M tokens, up from the previous 64K" output figure, introducto
 **Two discrepancies, both unresolved and both load-bearing.** (1) Artificial Analysis' index is quoted as **53** by The Decoder and as **52.6** by Trending Topics, and Opus 5.5 as **58** and **57.6** respectively — the same numbers rounded or not. We use the unrounded pair where precision matters. (2) Google's framing and the independent index disagree on whether Argon leads the frontier; we present both rather than pick. **No API model ID has been published** — Google's docs do not yet list an Argon identifier, so anyone showing you one is guessing. Pricing is introductory and explicitly scheduled to double; re-check before you budget.
 </VerifyNote>
 
+<VerifyNote lastVerified="2026-12-22" source="https://aistudio.google.com/docs/changelog">
+**Deprecated December 15, 2026.** Google's changelog records `gemini-4-argon` as deprecated, with requests now routed to `gemini-4-carbon`. Calls to the Argon ID keep working but are served by a different model, so the numbers on this page describe Argon, not what answers those calls today. For the redirect and the current Gemini workhorse, see [Gemini Helium for Claude users](/docs/models/gemini-helium-field-guide).
+</VerifyNote>
+
 ## The one-sentence version
 
 Gemini 4 Argon is Google's new frontier model, **1M-token input context** and a **1M-token output limit** (up from 64K), priced at an introductory **$2 in / $10 out per 1M tokens** with cached input at **95% off**, rising to **$4 / $20** after the introductory period. It is not generally available: it is rolling out to vetted cyber defenders through the **Fairwind Program**, then to paid API customers and Google AI Ultra subscribers. On Google's own 18-benchmark set it leads or ties in 13 categories; on the independent Artificial Analysis Intelligence Index it scores 53, tying GPT-6 Astra and [Claude Fable 5.1](/docs/models/fable-5-1-field-guide) and sitting five points below [Claude Opus 5.5](/docs/models/opus-5-5-field-guide).
