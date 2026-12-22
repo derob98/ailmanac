@@ -123,7 +123,7 @@ Not every open-weight model can drive an agent. The bar is **reliable tool calli
 - **It must be a tool-capable model.** Ollama tags these — browse the [Tools category](https://ollama.com/search?c=tools) for the current list rather than assuming. Models commonly cited for solid local tool use include the Qwen and Llama instruction-tuned families; the exact best pick moves quarter to quarter.
 - **It must fit your hardware with room for context.** Agent loops accumulate long message histories (every tool result is appended), so you need both the weights *and* a generous context window in memory. A smaller model that comfortably fits and runs fast often beats a larger one that swaps to disk and stalls mid-loop.
 
-<VerifyNote lastVerified="2026-06-28" source="https://ollama.com/search?c=tools">
+<VerifyNote lastVerified="2026-12-22" source="https://ollama.com/search?c=tools">
 Specific model names and their tool-calling reliability change fast as new open-weight releases land. Treat any named model (Llama, Qwen, Mistral, etc.) as perishable — verify against Ollama's current Tools category and a quick eval of your own before committing. For a fuller look at the open-model landscape see <a href="/docs/models/deepseek-qwen-open-models">DeepSeek &amp; Qwen open models</a>.
 </VerifyNote>
 
@@ -135,9 +135,9 @@ You can hand-roll the loop above, and for a first agent that's a great way to le
 
 - **[LangGraph](https://github.com/langchain-ai/langgraph)** — a low-level orchestration framework for stateful agents (durable execution, persistence, human-in-the-loop). Model-agnostic; wire it to a local model via the LangChain Ollama integration with no workarounds. Good when you need explicit control over the agent's state graph.
 - **[CrewAI](https://docs.crewai.com/en/learn/llm-connections)** — a higher-level framework for orchestrating one or more role-based agents ("crews"). Model-agnostic via LiteLLM; point an agent at a local model with `LLM(model="ollama/llama3.1", base_url="http://localhost:11434")`. Good when you want to compose multiple cooperating agents quickly.
-- **[OpenAI Agents SDK](https://openai.github.io/openai-agents-python/)** — a lightweight multi-agent framework. Despite the name it's **provider-agnostic**: via its [LiteLLM integration](https://openai.github.io/openai-agents-python/models/litellm/) you can point it at a local Ollama model instead of an OpenAI one. Good when you want OpenAI's agent ergonomics on a local backend.
+- **[OpenAI Agents SDK](https://openai.github.io/openai-agents-python/)** — a lightweight multi-agent framework. Despite the name it's **provider-agnostic**: via its [LiteLLM integration](https://openai.github.io/openai-agents-python/models/#third-party-adapters) you can point it at a local Ollama model instead of an OpenAI one. Good when you want OpenAI's agent ergonomics on a local backend.
 
-<VerifyNote lastVerified="2026-06-28" source="https://openai.github.io/openai-agents-python/models/litellm/">
+<VerifyNote lastVerified="2026-12-22" source="https://openai.github.io/openai-agents-python/models/#third-party-adapters">
 All three frameworks ran local open-weight models at the verification date — LangGraph and CrewAI natively, the OpenAI Agents SDK via its LiteLLM adapter. Adapter status, install extras, and exact config (model-name prefixes, base URLs) change between releases. Confirm against each project's current docs before building. For a broader comparison of these and other frameworks see <a href="/docs/models/open-source-agent-frameworks">Open-source agent frameworks</a>.
 </VerifyNote>
 
@@ -235,7 +235,7 @@ A realistic path goes from "no loop at all" to "guarded autonomous loop" in deli
 - [LangGraph overview — LangChain docs](https://docs.langchain.com/oss/python/langgraph/overview)
 - [CrewAI — Connect to any LLM (incl. Ollama)](https://docs.crewai.com/en/learn/llm-connections)
 - [OpenAI Agents SDK — documentation](https://openai.github.io/openai-agents-python/)
-- [OpenAI Agents SDK — LiteLLM integration (non-OpenAI / local models)](https://openai.github.io/openai-agents-python/models/litellm/)
+- [OpenAI Agents SDK — LiteLLM integration (non-OpenAI / local models)](https://openai.github.io/openai-agents-python/models/#third-party-adapters)
 
 
 ## Next
