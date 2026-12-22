@@ -1,5 +1,93 @@
 .dashboard {
+  /* Editorial shell shared with the sibling widgets (Quiz, CostCalculator,
+     TokenEstimator…): faint brand wash, one step of elevation, brand rail. */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  max-width: 100%;
   margin: 1.5rem 0 2.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ifm-color-primary) 3%, var(--ifm-background-surface-color)),
+    var(--ifm-background-surface-color) 55%
+  );
+  box-shadow: var(--ail-elev-1);
+}
+
+.dashboard::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 2px;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--ifm-color-primary) 55%, transparent),
+    color-mix(in srgb, var(--ifm-color-primary) 15%, transparent) 60%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+[dir='rtl'] .dashboard::before {
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--ifm-color-primary) 55%, transparent),
+    color-mix(in srgb, var(--ifm-color-primary) 15%, transparent) 60%,
+    transparent
+  );
+}
+
+@media (max-width: 480px) {
+  .dashboard {
+    padding: 1rem 0.85rem;
+  }
+}
+
+/* Health spectrum — the ledger at a glance. Segments flex by page count and
+   share the status hue of the cards; a filtered-out status dims rather than
+   vanishing, so the proportions stay readable while you drill down. */
+.spectrum {
+  display: flex;
+  gap: 2px;
+  block-size: 0.5rem;
+  margin-bottom: 1rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--ifm-color-emphasis-200);
+}
+
+.segment {
+  flex-basis: 0;
+  min-inline-size: 4px;
+  background: var(--status-c);
+  transform-origin: left center;
+}
+
+[dir='rtl'] .segment {
+  transform-origin: right center;
+}
+
+.segmentDim {
+  opacity: 0.25;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segment {
+    transition: opacity 0.2s ease;
+    animation: ailSpectrumIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .segment:nth-child(2) { animation-delay: 60ms; }
+  .segment:nth-child(3) { animation-delay: 120ms; }
+  .segment:nth-child(4) { animation-delay: 180ms; }
+}
+
+@keyframes ailSpectrumIn {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 /* Summary cards (clickable filters) */
@@ -20,7 +108,7 @@
   border-radius: var(--ifm-card-border-radius, 10px);
   background: var(--ifm-card-background-color, var(--ifm-background-surface-color));
   cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.1s ease;
+  color: inherit;
   font: inherit;
   /* `start`, not `left`: these are filter buttons whose labels must follow the
      reading direction — in Arabic they were pinned to the left edge. */
@@ -28,13 +116,30 @@
 }
 
 .card:hover {
-  transform: translateY(-1px);
   border-color: var(--ifm-color-primary);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
 }
 
 .cardActive {
   border-color: var(--ifm-color-primary);
   box-shadow: 0 0 0 1px var(--ifm-color-primary) inset;
+  background: color-mix(in srgb, var(--ifm-color-primary) 6%, var(--ifm-background-surface-color));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+  }
+  .card:hover {
+    transform: translateY(-1px);
+  }
+  .card:active {
+    transform: translateY(0) scale(0.98);
+  }
 }
 
 .cardNum {
@@ -56,10 +161,17 @@
 
 /* One hue per status, declared once and reused by the stripe, the badge and
    the disc below, so the traffic-light reading can never drift apart. */
-.fresh { --status-c: #16a34a; }
-.aging { --status-c: #d97706; }
-.stale { --status-c: #dc2626; }
-.unverified { --status-c: var(--ifm-color-emphasis-400); }
+.fresh { --status-c: #16a34a; --status-ink: #166534; }
+.aging { --status-c: #d97706; --status-ink: #92400e; }
+.stale { --status-c: #dc2626; --status-ink: #b91c1c; }
+.unverified { --status-c: var(--ifm-color-emphasis-400); --status-ink: var(--ifm-color-emphasis-700); }
+
+/* Text ink is a separate, darker (light) / lighter (dark) token: the raw
+   status hues only reach ~3:1 on their own 15% tint — fine for a disc or a
+   stripe, short of AA 4.5:1 for badge text. */
+[data-theme='dark'] .fresh { --status-ink: #4ade80; }
+[data-theme='dark'] .aging { --status-ink: #fbbf24; }
+[data-theme='dark'] .stale { --status-ink: #f87171; }
 
 /* Replaces the 🟢🟡🔴⚪ pictographs. Sized in `em` so it tracks whatever text
    it sits beside, and given a hairline ring so the pale "unverified" disc
@@ -113,6 +225,12 @@
   overflow-x: auto;
   border: 1px solid var(--ifm-color-emphasis-200);
   border-radius: 10px;
+  background: var(--ifm-background-surface-color);
+}
+
+.tableWrap:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
 }
 
 .table {
@@ -143,6 +261,51 @@
   border-bottom: none;
 }
 
+.table tbody tr:hover td {
+  background: color-mix(in srgb, var(--ifm-color-primary) 4%, transparent);
+}
+
+.table thead th {
+  background: var(--ifm-color-emphasis-100);
+}
+
+.empty {
+  text-align: center;
+  padding: 1.5rem 1rem !important;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.reset {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ifm-color-primary);
+  background: none;
+  border: 0;
+  padding: 0.5rem 0.25rem;
+  min-block-size: 44px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.reset:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .section {
   font-size: 0.78rem;
 }
@@ -162,10 +325,13 @@
   background: var(--ifm-color-emphasis-200);
 }
 
-.badge.fresh { background: rgba(22, 163, 74, 0.15); color: #16a34a; }
-.badge.aging { background: rgba(217, 119, 6, 0.15); color: #d97706; }
-.badge.stale { background: rgba(220, 38, 38, 0.15); color: #dc2626; }
-.badge.unverified { background: var(--ifm-color-emphasis-200); color: var(--ifm-color-emphasis-700); }
+.badge.fresh,
+.badge.aging,
+.badge.stale {
+  background: color-mix(in srgb, var(--status-c) 14%, transparent);
+  color: var(--status-ink);
+}
+.badge.unverified { background: var(--ifm-color-emphasis-200); color: var(--status-ink); }
 
 .actions a {
   white-space: nowrap;

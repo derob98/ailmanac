@@ -94,19 +94,44 @@ function FreshnessDashboardInner(): ReactNode {
   }, [withStatus, statusFilter, sectionFilter, sortBy]);
 
   const verifiedPct = Math.round((counts.fresh + counts.aging + counts.stale) / pages.length * 100);
+  const statuses = Object.keys(STATUS_META) as Status[];
+  const spectrumLabel = statuses
+    .map((s) => `${STATUS_META[s].label} ${counts[s]}`)
+    .join(', ');
 
   return (
     <div className={styles.dashboard}>
+      {/* Health spectrum: the whole ledger at a glance, one segment per status,
+          proportional to its page count. Decorative twin of the cards below,
+          so it carries a single text alternative instead of per-segment noise. */}
+      <div className={styles.spectrum} role="img" aria-label={`${pages.length} pages: ${spectrumLabel}`}>
+        {statuses.map((s) =>
+          counts[s] > 0 ? (
+            <span
+              key={s}
+              className={`${styles.segment} ${styles[s]} ${
+                statusFilter !== 'all' && statusFilter !== s ? styles.segmentDim : ''
+              }`}
+              style={{flexGrow: counts[s]}}
+            />
+          ) : null,
+        )}
+      </div>
+
       <div className={styles.cards}>
         <button
+          type="button"
+          aria-pressed={statusFilter === 'all'}
           className={`${styles.card} ${statusFilter === 'all' ? styles.cardActive : ''}`}
           onClick={() => setStatusFilter('all')}>
           <span className={styles.cardNum}>{pages.length}</span>
           <span className={styles.cardLabel}>Total pages</span>
         </button>
-        {(Object.keys(STATUS_META) as Status[]).map((s) => (
+        {statuses.map((s) => (
           <button
             key={s}
+            type="button"
+            aria-pressed={statusFilter === s}
             className={`${styles.card} ${styles[s]} ${statusFilter === s ? styles.cardActive : ''}`}
             onClick={() => setStatusFilter(statusFilter === s ? 'all' : s)}>
             <span className={styles.cardNum}>
@@ -146,10 +171,13 @@ function FreshnessDashboardInner(): ReactNode {
             <option value="section">Section</option>
           </select>
         </label>
-        <span className={styles.resultCount}>{rows.length} shown</span>
+        <span className={styles.resultCount} aria-live="polite">
+          {rows.length} shown
+        </span>
       </div>
 
-      <div className={styles.tableWrap}>
+      {/* Focusable scroll region so keyboard users can pan the table on phones. */}
+      <div className={styles.tableWrap} role="region" aria-label="Page freshness ledger" tabIndex={0}>
         <table className={styles.table}>
           <thead>
             <tr>
@@ -161,6 +189,22 @@ function FreshnessDashboardInner(): ReactNode {
             </tr>
           </thead>
           <tbody>
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={5} className={styles.empty}>
+                  No pages match these filters.{' '}
+                  <button
+                    type="button"
+                    className={styles.reset}
+                    onClick={() => {
+                      setStatusFilter('all');
+                      setSectionFilter('all');
+                    }}>
+                    Clear filters
+                  </button>
+                </td>
+              </tr>
+            )}
             {rows.map((p) => (
               <tr key={p.url}>
                 <td>
@@ -189,7 +233,9 @@ function FreshnessDashboardInner(): ReactNode {
                 </td>
                 <td className={styles.actions}>
                   <a href={p.editUrl} target="_blank" rel="noreferrer">
-                    {p.lastVerified ? 'Re-verify' : 'Verify'} ↗
+                    {p.lastVerified ? 'Re-verify' : 'Verify'}
+                    <span aria-hidden="true"> ↗</span>
+                    <span className={styles.srOnly}> (opens in a new tab)</span>
                   </a>
                 </td>
               </tr>
