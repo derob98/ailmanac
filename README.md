@@ -80,14 +80,14 @@ One page of flags, commands, shortcuts, permission modes and file locations. Eve
 ## Recently added
 
 <!-- fresh:start -->
+- 2026-12-22 — [Gemini Helium for Claude Users: Same Price as Hydrogen, Fewer Tokens, Five Migration Traps (Dec 2026)](https://derob98.github.io/ailmanac/docs/models/gemini-helium-field-guide)
+- 2026-12-22 — [Mistral 5 Nano and Flash: Open Weights With a Licence You Have to Read (Dec 2026)](https://derob98.github.io/ailmanac/docs/models/mistral-5-nano-flash-open-weight)
 - 2026-12-21 — [Claude's LLM-research block: what changes with the next Opus](https://derob98.github.io/ailmanac/docs/models/claude-llm-research-block-next-opus)
 - 2026-12-14 — [Async Tools — Keep Claude Working While a Slow Tool Runs](https://derob98.github.io/ailmanac/docs/api/async-tools)
 - 2026-12-14 — [GPT-6.3 Astra: Persistent Mode, Audio and Video, and the Bill (Field Guide for Claude Users)](https://derob98.github.io/ailmanac/docs/models/gpt-6-3-astra-persistent-mode)
 - 2026-12-07 — [Claude Code Review: PR Reviews, REVIEW.md and /code-review](https://derob98.github.io/ailmanac/docs/claude-code/code-review)
 - 2026-12-07 — [Qwen4-35B-A3B: the \"35B\" Model That Downloads as 57B, and How to Run It Right](https://derob98.github.io/ailmanac/docs/models/qwen4-35b-a3b-open-weight-local)
 - 2026-11-30 — [Does Claude sabotage ML research? What the evidence shows](https://derob98.github.io/ailmanac/docs/models/does-claude-sabotage-ml-research)
-- 2026-11-30 — [GGUF Malware: The Chat Template Is a Program, and the File Has a Basement](https://derob98.github.io/ailmanac/docs/security/gguf-chat-template-malware)
-- 2026-11-30 — [Skills over MCP: Server-Delivered Skills](https://derob98.github.io/ailmanac/docs/claude-code/mcp-skills)
 <!-- fresh:end -->
 
 Everything new is listed on the site under [What's New](https://derob98.github.io/ailmanac/docs/whats-new/models-and-pricing).
