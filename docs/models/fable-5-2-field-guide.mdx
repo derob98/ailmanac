@@ -186,7 +186,7 @@ Three things to take from that table. **The cache-read multiplier did not change
 Fast mode for Fable 5.2 is on the Claude API, both Google Cloud paths, and Microsoft Foundry (where it is a **separate model ID**, `claude-fable-5-2-fast`, for Anthropic-hosted deployments). Anthropic also lists it in Claude Code.
 
 :::tip[The cheaper flagship is still not the cheap option]
-Opus 5.5 is $4 / $20 — half of Fable 5.2 — and remains Anthropic's own recommended starting point. The price cut narrows the gap; it does not change the advice. Reach for Fable 5.2 when your evals on Opus at higher effort fall short, and see [Current Models & Pricing](/docs/whats-new/models-and-pricing) for live numbers.
+Opus 5.5 is $4 / $20 — half of Fable 5.2 — and Opus 5.6, which replaced it as Anthropic's recommended starting point on December 21, 2026, sits at the same list price ([Opus 5.6 & Sonnet 5.6 field guide](/docs/models/opus-5-6-sonnet-5-6-field-guide)). The price cut narrows the gap; it does not change the advice. Reach for Fable 5.2 when your evals on Opus at higher effort fall short, and see [Current Models & Pricing](/docs/whats-new/models-and-pricing) for live numbers.
 :::
 
 ## Reading the launch benchmarks honestly
@@ -322,7 +322,7 @@ Either way, there is no reason to linger: Fable 5.1 now costs **more** than its 
 <Callout type="takeaways" items={[
   "The prefix check widening to every account is the headline risk, not a feature: code that edits conversation history ran clean on an older account under Fable 5.1 and returns a 400 after the swap. Test it even if you have never seen the error.",
   "This is the first Claude flagship point release that is cheaper than its predecessor — $8/$40 against $10/$50, with the cache-read multiplier unchanged at 0.025x. There is no price argument for staying on Fable 5.1.",
-  "It is still not the cheap option: Opus 5.5 is half the price and remains Anthropic's own recommended starting point. Reach for Fable 5.2 when your evals on Opus at higher effort fall short.",
+  "It is still not the cheap option: Opus 5.6, Anthropic's recommended starting point since December 21, 2026 (replacing Opus 5.5), is half the price. Reach for Fable 5.2 when your evals on Opus at higher effort fall short.",
   "Delete before you add: 'answer directly without deliberating' no longer works at medium effort and above, a prompt-written token budget raised cost for equivalent performance, and the Opus 5.5 'treat that answer as done' lines make the model far less likely to flag its own earlier mistakes.",
   "The code-ownership sentence is the highest-leverage single line in the release and a genuine trade: duplicate-merging goes from under a tenth of tries to about half, at ~1.5x output tokens and unrequested behavior changes in one try in six to ten. Right for your own repo, wrong for most client work.",
   "Read the launch table with its footnotes: the headline FrontierCode 2.0 row compares xhigh against medium, Gemini 4 Carbon wins AutomationBench, and Opus 5.5 wins AA-Briefcase Elo at under half the price.",
@@ -331,5 +331,6 @@ Either way, there is no reason to linger: Fable 5.1 now costs **more** than its 
 ## Next
 
 - [Claude Fable 5.1: What Changed and How to Migrate](/docs/models/fable-5-1-field-guide) — the release this one supersedes, and where the always-on thinking and forced-`tool_choice` rules came from
-- [Claude Opus 5.5: The Field Guide](/docs/models/opus-5-5-field-guide) — the model Anthropic still tells you to start with, at half the price
+- [Claude Opus 5.6 & Sonnet 5.6: The Field Guide](/docs/models/opus-5-6-sonnet-5-6-field-guide) — Opus 5.6 is the model Anthropic now tells you to start with, at half the price
+- [Claude Opus 5.5: The Field Guide](/docs/models/opus-5-5-field-guide) — the previous Opus and the comparison column in Fable 5.2's launch table
 - [How to Read an AI Benchmark Without Getting Fooled](/docs/models/reading-ai-benchmarks) — the checklist behind this page's reading of the launch table
