@@ -186,7 +186,7 @@ Tre cose da ricavare da quella tabella. **Il moltiplicatore delle letture dalla 
 La modalità fast per Fable 5.2 è disponibile sulla Claude API, su entrambi i percorsi Google Cloud e su Microsoft Foundry (dove è un **ID modello separato**, `claude-fable-5-2-fast`, per i deployment ospitati da Anthropic). Anthropic la elenca anche in Claude Code.
 
 :::tip[Il modello di punta più economico non è comunque l'opzione economica]
-Opus 5.5 costa $4 / $20 — la metà di Fable 5.2 — e resta il punto di partenza raccomandato da Anthropic stessa. Il taglio di prezzo riduce il divario; non cambia il consiglio. Passa a Fable 5.2 quando le tue valutazioni su Opus a effort più alto non bastano, e per i numeri aggiornati vedi [Modelli e prezzi attuali](/docs/whats-new/models-and-pricing).
+Opus 5.5 costa $4 / $20 — la metà di Fable 5.2 — e Opus 5.6, che il 21 dicembre 2026 lo ha sostituito come punto di partenza raccomandato da Anthropic, ha lo stesso prezzo di listino ([guida pratica a Opus 5.6 e Sonnet 5.6](/docs/models/opus-5-6-sonnet-5-6-field-guide)). Il taglio di prezzo riduce il divario; non cambia il consiglio. Passa a Fable 5.2 quando le tue valutazioni su Opus a effort più alto non bastano, e per i numeri aggiornati vedi [Modelli e prezzi attuali](/docs/whats-new/models-and-pricing).
 :::
 
 ## Leggere con onestà i benchmark del lancio
@@ -322,7 +322,7 @@ In ogni caso non c'è motivo di indugiare: Fable 5.1 ora costa **più** del suo 
 <Callout type="takeaways" items={[
   "L'estensione del controllo del prefisso a ogni account è il rischio principale, non una funzionalità: il codice che modifica la cronologia della conversazione girava senza errori su un account più vecchio con Fable 5.1 e restituisce un 400 dopo il cambio. Testalo anche se non hai mai visto l'errore.",
   "È il primo point release di punta di Claude più economico del predecessore — $8/$40 contro $10/$50, con il moltiplicatore delle letture dalla cache invariato a 0,025x. Non c'è alcun argomento di prezzo per restare su Fable 5.1.",
-  "Non è comunque l'opzione economica: Opus 5.5 costa la metà e resta il punto di partenza raccomandato da Anthropic stessa. Passa a Fable 5.2 quando le tue valutazioni su Opus a effort più alto non bastano.",
+  "Non è comunque l'opzione economica: Opus 5.6, il punto di partenza raccomandato da Anthropic dal 21 dicembre 2026 (al posto di Opus 5.5), costa la metà. Passa a Fable 5.2 quando le tue valutazioni su Opus a effort più alto non bastano.",
   "Elimina prima di aggiungere: 'rispondi direttamente senza ragionare' non funziona più da effort medium in su, un budget di token scritto nel prompt ha aumentato il costo a parità di prestazioni, e le righe 'tratta quella risposta come conclusa' di Opus 5.5 rendono il modello molto meno propenso a segnalare i propri errori precedenti.",
   "La frase sulla proprietà del codice è la singola riga a più alta leva della release e un vero compromesso: l'unificazione dei duplicati passa da meno di un decimo dei tentativi a circa la metà, a ~1,5x i token di output e con cambi di comportamento non richiesti in un tentativo su sei-dieci. Giusta per il tuo repo, sbagliata per la maggior parte del lavoro per clienti.",
   "Leggi la tabella di lancio con le sue note: la riga FrontierCode 2.0 in evidenza confronta xhigh con medium, Gemini 4 Carbon vince AutomationBench e Opus 5.5 vince l'Elo di AA-Briefcase a meno della metà del prezzo.",
@@ -331,5 +331,6 @@ In ogni caso non c'è motivo di indugiare: Fable 5.1 ora costa **più** del suo 
 ## Prossimi passi
 
 - [Claude Fable 5.1: cosa è cambiato e come migrare](/docs/models/fable-5-1-field-guide) — la release che questa sostituisce, e da dove arrivano le regole su thinking sempre attivo e `tool_choice` forzato
-- [Claude Opus 5.5: la guida pratica](/docs/models/opus-5-5-field-guide) — il modello da cui Anthropic ti dice ancora di partire, alla metà del prezzo
+- [Claude Opus 5.6 e Sonnet 5.6: la guida pratica](/docs/models/opus-5-6-sonnet-5-6-field-guide) — Opus 5.6 è il modello da cui Anthropic ti dice ora di partire, alla metà del prezzo
+- [Claude Opus 5.5: la guida pratica](/docs/models/opus-5-5-field-guide) — l'Opus precedente e la colonna di confronto nella tabella di lancio di Fable 5.2
 - [Come leggere un benchmark AI senza farsi ingannare](/docs/models/reading-ai-benchmarks) — la checklist dietro la lettura della tabella di lancio in questa pagina
