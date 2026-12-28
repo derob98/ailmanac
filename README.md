@@ -80,6 +80,7 @@ One page of flags, commands, shortcuts, permission modes and file locations. Eve
 ## Recently added
 
 <!-- fresh:start -->
+- 2026-12-28 — [Prompting Image & Video Models: What the Official Guides Agree On (and Where They Split)](https://derob98.github.io/ailmanac/docs/models/prompting-image-and-video-models)
 - 2026-12-23 — [Switching from ChatGPT to Claude](https://derob98.github.io/ailmanac/docs/models/claude-for-chatgpt-users)
 - 2026-12-23 — [Zero Data Retention Across Providers: What It Actually Covers](https://derob98.github.io/ailmanac/docs/models/zero-data-retention-across-providers)
 - 2026-12-22 — [Claude Opus 5.6 & Sonnet 5.6: The Field Guide](https://derob98.github.io/ailmanac/docs/models/opus-5-6-sonnet-5-6-field-guide)
@@ -87,7 +88,6 @@ One page of flags, commands, shortcuts, permission modes and file locations. Eve
 - 2026-12-22 — [Mistral 5 Nano and Flash: Open Weights With a Licence You Have to Read (Dec 2026)](https://derob98.github.io/ailmanac/docs/models/mistral-5-nano-flash-open-weight)
 - 2026-12-21 — [Claude's LLM-research block: what changes with the next Opus](https://derob98.github.io/ailmanac/docs/models/claude-llm-research-block-next-opus)
 - 2026-12-14 — [Async Tools — Keep Claude Working While a Slow Tool Runs](https://derob98.github.io/ailmanac/docs/api/async-tools)
-- 2026-12-14 — [GPT-6.3 Astra: Persistent Mode, Audio and Video, and the Bill (Field Guide for Claude Users)](https://derob98.github.io/ailmanac/docs/models/gpt-6-3-astra-persistent-mode)
 <!-- fresh:end -->
 
 Everything new is listed on the site under [What's New](https://derob98.github.io/ailmanac/docs/whats-new/models-and-pricing).
