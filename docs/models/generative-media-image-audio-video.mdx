@@ -17,7 +17,7 @@ Most of AILmanac is about AI that **writes and reasons** — text models like Cl
 ]} />
 
 <VerifyNote lastVerified="2026-06-28" source="https://artificialanalysis.ai/">
-Specific **model versions, capabilities, resolutions, prices and which tool is "best" change almost monthly** in generative media — even faster than in text. Treat any version number or price here as perishable. This page teaches the durable parts (archetypes + skills + ethics); for today's specifics check each tool's own page (linked in Sources) or an independent tracker like Artificial Analysis. Note also that products get **renamed, merged, or discontinued** — for example, OpenAI's standalone Sora app was wound down even while its video model lived on through the API.
+Specific **model versions, capabilities, resolutions, prices and which tool is "best" change almost monthly** in generative media — even faster than in text. Treat any version number or price here as perishable. This page teaches the durable parts (archetypes + skills + ethics); for today's specifics check each tool's own page (linked in Sources) or an independent tracker like Artificial Analysis. Note also that products get **renamed, merged, or discontinued** — for example, OpenAI wound down the standalone Sora app first, and then shut down the Sora 2 Videos API itself on 2026-09-24 with no one-to-one replacement (per [OpenAI's deprecations page](https://developers.openai.com/api/docs/deprecations), checked 2026-12-28).
 </VerifyNote>
 
 ## How media models differ from a text LLM
@@ -52,7 +52,7 @@ Turn a text prompt — and optionally reference images — into a still picture.
 
 Generate short clips — increasingly with synchronized audio — from a prompt or a starting image.
 
-- **OpenAI Sora** — a frontier video model (note: the standalone consumer app was discontinued; the model continued via API — a textbook example of why versions/availability go stale).
+- **OpenAI Sora** — was a frontier video model; OpenAI discontinued the consumer app and then shut down the Sora 2 Videos API on 2026-09-24, with no one-to-one replacement. A textbook example of why availability goes stale.
 - **Google Veo** — frontier video, with native audio in recent versions.
 - **Runway** — a creative suite built around its Gen-series video models.
 - **Kling** (by Kuaishou) and **Pika** — fast-moving video tools popular for social/short-form content.
@@ -70,7 +70,7 @@ Generate short clips — increasingly with synchronized audio — from a prompt 
 
 ## How to get a good result from a media model
 
-The workflow is more like a photo shoot than a Google search. These steps are tool-agnostic:
+The workflow is more like a photo shoot than a Google search. These steps are tool-agnostic (for what OpenAI's, Google's and FLUX's own guides say, vendor by vendor, see [Prompting image & video models](/docs/models/prompting-image-and-video-models)):
 
 <Steps items={[
   {title: "Describe subject, then context", body: "Lead with the main subject, then add setting, action, and mood. 'A red fox' is weak; 'a red fox curled asleep in fresh snow, soft morning light' gives the model something to work with."},
@@ -136,7 +136,7 @@ Good news: a lot of what you already know carries over.
       "ElevenLabs"
     ],
     answer: 2,
-    explain: "Stable Diffusion and FLUX (image) and Whisper (speech-to-text) are open-weight, so you can self-host them. Midjourney, Sora and ElevenLabs are closed, hosted services."
+    explain: "Stable Diffusion and FLUX (image) and Whisper (speech-to-text) are open-weight, so you can self-host them. Midjourney and ElevenLabs are closed, hosted services, as Sora was before its shutdown."
   },
   {
     q: "What is C2PA / Content Credentials?",
@@ -206,6 +206,7 @@ Good news: a lot of what you already know carries over.
 
 ## Next
 
+- [Prompting image & video models](/docs/models/prompting-image-and-video-models) — what the official guides agree on and where they split: parameters vs words, negative prompts, text, edits, video timing
 - [MiniMax H3 (Hailuo 3.0): The Open-Weight Omni Video Model](/docs/models/minimax-h3-open-video-model)
 - [AI explainer videos: the code-driven pipeline](/docs/models/ai-explainer-videos-code-driven) — the other way to make video: a coding model writes a deterministic animation program, so text stays sharp, numbers stay correct, and you can re-render after an edit
 - [World models: what you can actually build today](/docs/models/world-models-spatial-intelligence) — the modality past video: interactive frame generators capped at 60 seconds, versus 3D generators that hand you exportable Gaussian splats
