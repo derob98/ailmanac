@@ -186,7 +186,7 @@ Fable 5.2 は5つの effort レベルすべてをサポートし、Claude API �
 Fable 5.2 の fast モードは、Claude API、Google Cloud の両経路、Microsoft Foundry で利用できます（Foundry では Anthropic ホストのデプロイ向けに**別のモデル ID** `claude-fable-5-2-fast` です）。Anthropic は Claude Code にも載せています。
 
 :::tip[安くなったフラッグシップでも、安い選択肢ではない]
-Opus 5.5 は $4 / $20 で、Fable 5.2 の半額であり、依然として Anthropic 自身が推奨する出発点です。価格引き下げは差を縮めますが、助言は変わりません。Opus を高い effort で評価して足りないときに Fable 5.2 を使ってください。最新の数字は [現行モデルと価格](/docs/whats-new/models-and-pricing) を参照してください。
+Opus 5.5 は $4 / $20 で Fable 5.2 の半額であり、2026年12月21日にそれに代わって Anthropic 推奨の出発点となった Opus 5.6 も同じ定価です（[Opus 5.6 & Sonnet 5.6 フィールドガイド](/docs/models/opus-5-6-sonnet-5-6-field-guide)）。価格引き下げは差を縮めますが、助言は変わりません。Opus を高い effort で評価して足りないときに Fable 5.2 を使ってください。最新の数字は [現行モデルと価格](/docs/whats-new/models-and-pricing) を参照してください。
 :::
 
 ## ローンチ時のベンチマークを正直に読む
@@ -322,7 +322,7 @@ Fable 5.2 はバンド内で拒否します。**HTTP 200** で `stop_reason: "re
 <Callout type="takeaways" items={[
   "プレフィックスチェックがすべてのアカウントに広がったことは、機能ではなく最大のリスクです。会話履歴を編集するコードは、Fable 5.1 の古いアカウントではエラーなく動いていましたが、差し替え後は 400 を返します。エラーを一度も見たことがなくてもテストしてください。",
   "これは、前のモデルより安い初の Claude フラッグシップのポイントリリースです。$8/$40 対 $10/$50 で、キャッシュ読み取りの倍率は 0.025 倍のまま。Fable 5.1 に留まる価格上の理由はありません。",
-  "それでも安い選択肢ではありません。Opus 5.5 は半額で、依然として Anthropic 自身が推奨する出発点です。Opus を高い effort で評価して足りないときに Fable 5.2 を使ってください。",
+  "それでも安い選択肢ではありません。2026年12月21日から Anthropic 推奨の出発点となった Opus 5.6（Opus 5.5 の後継）は半額です。Opus を高い effort で評価して足りないときに Fable 5.2 を使ってください。",
   "足す前に消す：「考えずに直接答えて」は medium 以上の effort ではもう効かず、プロンプトに書いたトークン予算は同等の性能でコストを上げ、Opus 5.5 の「その答えは完了として扱う」という行はモデルが自分の以前の誤りを指摘する可能性を大幅に下げます。",
   "コード所有権の一文は、このリリースで最もレバレッジの高い一行であり、本物のトレードです。重複の統合が試行の10分の1未満から約半数になる代わりに、出力トークンは約1.5倍、頼んでいない挙動変更が6〜10回に1回起きます。自分のリポジトリには正しく、ほとんどのクライアントワークには誤りです。",
   "ローンチ時の表は脚注とともに読むこと：見出しの FrontierCode 2.0 の行は xhigh と medium を比べており、Gemini 4 Carbon が AutomationBench に勝ち、Opus 5.5 は半額未満で AA-Briefcase の Elo に勝っています。",
@@ -331,5 +331,6 @@ Fable 5.2 はバンド内で拒否します。**HTTP 200** で `stop_reason: "re
 ## 次に読む
 
 - [Claude Fable 5.1：変更点と移行方法](/docs/models/fable-5-1-field-guide)：このリリースが置き換える前のリリースで、常時オンの thinking と強制 `tool_choice` のルールの出どころ
-- [Claude Opus 5.5：フィールドガイド](/docs/models/opus-5-5-field-guide)：Anthropic が今もまず勧める、半額のモデル
+- [Claude Opus 5.6 & Sonnet 5.6：フィールドガイド](/docs/models/opus-5-6-sonnet-5-6-field-guide)：Anthropic が今まず勧める、半額の Opus 5.6
+- [Claude Opus 5.5：フィールドガイド](/docs/models/opus-5-5-field-guide)：一つ前の Opus で、Fable 5.2 のローンチ時の表の比較列
 - [AI ベンチマークに騙されずに読む方法](/docs/models/reading-ai-benchmarks)：このページがローンチ時の表を読む際に使ったチェックリスト
